@@ -40089,7 +40089,16 @@
   "zodiac_scorpio",
   "zodiac_solmaris",
   "zodiac_zodiac",
-  "zukhruf_pink_zukhruf_pink_eau_de_parfum"
+  "zukhruf_pink_zukhruf_pink_eau_de_parfum",
+  "victorias_secret_daring",
+  "victorias_secret_pink_by_pink",
+  "victorias_secret_bare_nectar",
+  "victorias_secret_bare_sueded_vanilla",
+  "victorias_secret_bare",
+  "victorias_secret_bombshell_bronze",
+  "zara_musk_au_lait",
+  "zara_go_fruity",
+  "zara_rose_petal_drops"
  ],
  "photo_repo": {
   "140_blue_eau_de_parfum_spray_for_men_by_michael_malul": 4,
@@ -80181,7 +80190,16 @@
   "marshmallow_musk_marshmallow_musk_eau_de_parfum": 12,
   "patchouli_forever_worn_patchouli_forever_worn_eau_de_parfum": 13,
   "saffron_leather_saffron_leather_eau_de_parfum": 14,
-  "smoldering_pepper_smoldering_pepper_eau_de_parfum": 14
+  "smoldering_pepper_smoldering_pepper_eau_de_parfum": 14,
+  "victorias_secret_daring": 9,
+  "victorias_secret_pink_by_pink": 9,
+  "victorias_secret_bare_nectar": 9,
+  "victorias_secret_bare_sueded_vanilla": 9,
+  "victorias_secret_bare": 9,
+  "victorias_secret_bombshell_bronze": 9,
+  "zara_musk_au_lait": 9,
+  "zara_go_fruity": 9,
+  "zara_rose_petal_drops": 9
  },
  "default_ext": "webp",
  "photo_ext": {},
