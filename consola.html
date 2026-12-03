@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consola Aromario</title>
+<!-- Paquete 3-dic (puntos 9 y 10, orden de Claudio): consola privada.
+     Mercado = contadores anónimos de market_stats y market_perfumes.
+     Descubrir = reglas del día (descubrir_reglas) que la app empuja en «Para descubrir».
+     El código es público, los datos no: Firestore solo deja leer y escribir a las cuentas de admins/{uid}. -->
+<link rel="icon" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --navy: #1B3A5C; --glass: #AEC6DD; --selected: #4F7CAC;
+    --text2: #5B6B7C; --card: rgba(174, 198, 221, 0.14); --line: rgba(174, 198, 221, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font: 15px/1.45 Inter, system-ui, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; margin: 0 0 8px; }
+  h1 { font-size: 34px; } h2 { font-size: 24px; margin-top: 4px; }
+  .muted { color: var(--text2); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  button { font: 600 14px Inter, sans-serif; color: var(--navy); background: #fff; border: 1px solid var(--glass);
+    border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+  button.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, textarea, select { font: 14px Inter, sans-serif; color: var(--navy); width: 100%; border: 1px solid var(--glass);
+    border-radius: 14px; padding: 9px 12px; background: #fff; }
+  textarea { min-height: 120px; font-family: ui-monospace, monospace; font-size: 12px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 10px 0 4px; }
+  .tabs { display: flex; gap: 8px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .tabs button[aria-selected="true"] { background: var(--selected); color: #fff; border-color: var(--selected); }
+  .bar { display: grid; grid-template-columns: 130px 1fr 64px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .bar .track { height: 10px; background: rgba(174, 198, 221, .35); border-radius: 999px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--selected); border-radius: 999px; }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(174, 198, 221, .5); vertical-align: top; }
+  th { font-weight: 600; color: var(--text2); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hidden { display: none; }
+  .err { color: #8a2b2b; font-size: 13px; }
+  @media (max-width: 520px) { .bar { grid-template-columns: 96px 1fr 52px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Consola Aromario</h1>
+  <p class="muted">Privada. Solo las cuentas dadas de alta en <code>admins/{uid}</code> de Firestore ven datos.</p>
+
+  <section id="setup" class="card hidden">
+    <h2>Configuración de Firebase</h2>
+    <p class="muted">Pega una vez la configuración de la app web de Firebase (Consola de Firebase › Configuración del proyecto › Tus apps › app web). Se guarda solo en este navegador.</p>
+    <textarea id="cfg" placeholder='{"apiKey": "…", "authDomain": "aromario-5aa54.firebaseapp.com", "projectId": "aromario-5aa54", "appId": "…"}'></textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" id="saveCfg">Guardar</button><span id="cfgErr" class="err"></span></div>
+  </section>
+
+  <section id="login" class="card hidden">
+    <h2>Entrar</h2>
+    <div class="row"><button class="primary" id="signIn">Entrar con Google</button><span id="loginErr" class="err"></span></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <span class="muted" id="who"></span>
+      <span class="row"><button id="resetCfg">Cambiar configuración</button><button id="signOut">Salir</button></span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="mercado">Mercado</button>
+      <button role="tab" aria-selected="false" data-tab="descubrir">Descubrir</button>
+    </div>
+
+    <div id="tab-mercado">
+      <p class="muted">Contadores anónimos y agregados que la app escribe una sola vez por cuenta. <button id="reload">Actualizar</button></p>
+      <div class="grid">
+        <div class="card"><h2>Familias favoritas</h2><div id="families"></div></div>
+        <div class="card"><h2>Ocasiones del armario</h2><div id="occasions"></div></div>
+        <div class="card"><h2>Edad</h2><div id="ages"></div></div>
+        <div class="card"><h2>Género</h2><div id="genders"></div></div>
+      </div>
+      <div class="card"><h2>Perfumes en más armarios</h2><div id="perfumes"></div></div>
+    </div>
+
+    <div id="tab-descubrir" class="hidden">
+      <div class="card">
+        <h2>Nueva regla</h2>
+        <p class="muted">Empuja un perfume dentro de «Para descubrir» un solo día (muere a medianoche, hora del teléfono). El motor manda: si para esa persona el perfume no es apto ese día, no sale. Disney y merchandising nunca salen. Listas vacías = cualquiera; varios valores separados por comas.</p>
+        <div class="grid">
+          <div><label for="rPerfume">Id de la ficha</label><input id="rPerfume" placeholder="lattafa-khamrah"></div>
+          <div><label for="rDia">Día</label><input id="rDia" type="date"></div>
+          <div><label for="rPrioridad">Prioridad</label><input id="rPrioridad" type="number" value="0"></div>
+          <div><label for="rGeneros">Géneros (male, female, unisex, unspecified)</label><input id="rGeneros"></div>
+          <div><label for="rAmadas">Familias amadas (citrus, floral, woody, oriental, aquatic, gourmand, leather, fougere)</label><input id="rAmadas"></div>
+          <div><label for="rOdiadas">Familias odiadas</label><input id="rOdiadas"></div>
+          <div><label for="rArmario">Tiene en el armario (ids)</label><input id="rArmario"></div>
+          <div><label for="rDeseos">Tiene en Deseos (ids)</label><input id="rDeseos"></div>
+          <div><label for="rPaises">Países (MX, US…)</label><input id="rPaises"></div>
+          <div><label for="rIdiomas">Idiomas (es, en…)</label><input id="rIdiomas"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="primary" id="addRule">Crear regla</button><span id="ruleErr" class="err"></span></div>
+      </div>
+      <div class="card"><h2>Reglas de hoy en adelante</h2><div id="rules"></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  const KEY = "aromario-consola-cfg";
+  const $ = (id) => document.getElementById(id);
+  const show = (id, on) => $(id).classList.toggle("hidden", !on);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = new Intl.NumberFormat("es");
+  const LABELS = {
+    citrus: "Cítricos", floral: "Florales", woody: "Amaderados", oriental: "Orientales", aquatic: "Acuáticos",
+    gourmand: "Gourmand", leather: "Cuero", fougere: "Fougère",
+    age_18_24: "18–24", age_25_34: "25–34", age_35_44: "35–44", age_45_54: "45–54", age_55_plus: "55+",
+    gender_male: "Hombre", gender_female: "Mujer", gender_unisex: "Unisex", gender_unspecified: "Sin decir"
+  };
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const list = (v) => v.split(",").map((s) => s.trim()).filter(Boolean);
+
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { cfg = null; }
+  if (!cfg) { show("setup", true); }
+  $("saveCfg").onclick = () => {
+    try {
+      const c = JSON.parse($("cfg").value.trim().replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
+      if (!c.apiKey || !c.projectId) throw new Error("Faltan apiKey o projectId.");
+      try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* sin almacenamiento: vale solo esta vez */ }
+      cfg = c; show("setup", false); start();
+    } catch (e) { $("cfgErr").textContent = "No es una configuración válida: " + e.message; }
+  };
+  $("resetCfg").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+  if (cfg) start();
+
+  function start() {
+    firebase.initializeApp(cfg);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    $("signIn").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+      .catch((e) => { $("loginErr").textContent = e.message; });
+    $("signOut").onclick = () => auth.signOut();
+    auth.onAuthStateChanged(async (u) => {
+      show("login", !u); show("app", false);
+      if (!u) return;
+      try {
+        const adm = await db.collection("admins").doc(u.uid).get();
+        if (!adm.exists) throw new Error("Esta cuenta no está en admins. Su uid: " + u.uid);
+        $("who").textContent = "Dentro como " + (u.displayName || "admin");
+        show("app", true);
+        loadMarket(db); loadRules(db);
+      } catch (e) { show("login", true); $("loginErr").textContent = e.message; }
+    });
+    document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+      document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      show("tab-mercado", b.dataset.tab === "mercado"); show("tab-descubrir", b.dataset.tab === "descubrir");
+    });
+    $("reload").onclick = () => loadMarket(db);
+    $("rDia").value = today();
+    $("addRule").onclick = async () => {
+      $("ruleErr").textContent = "";
+      const perfume = $("rPerfume").value.trim(), dia = $("rDia").value;
+      if (!perfume || !dia) { $("ruleErr").textContent = "Faltan el id y el día."; return; }
+      const publico = {
+        generos: list($("rGeneros").value), familiasAmadas: list($("rAmadas").value), familiasOdiadas: list($("rOdiadas").value),
+        armario: list($("rArmario").value), deseos: list($("rDeseos").value),
+        paises: list($("rPaises").value).map((s) => s.toUpperCase()), idiomas: list($("rIdiomas").value)
+      };
+      try {
+        await db.collection("descubrir_reglas").add({ perfume, dia, activa: true, prioridad: Number($("rPrioridad").value) || 0, publico });
+        $("rPerfume").value = ""; loadRules(db);
+      } catch (e) { $("ruleErr").textContent = e.message; }
+    };
+  }
+
+  function bars(el, data, keys) {
+    const rows = (keys || Object.keys(data)).map((k) => [k, Number(data[k] || 0)]);
+    if (!keys) rows.sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...rows.map((r) => r[1]));
+    const total = rows.reduce((s, r) => s + r[1], 0);
+    el.innerHTML = rows.map(([k, n]) =>
+      `<div class="bar"><span>${esc(LABELS[k] || k)}</span><span class="track"><span class="fill" style="width:${(n / max) * 100}%"></span></span><span class="n">${nf.format(n)}</span></div>`
+    ).join("") + `<p class="muted">Total: ${nf.format(total)}</p>`;
+  }
+
+  async function loadMarket(db) {
+    const get = async (id) => { const s = await db.collection("market_stats").doc(id).get(); return s.exists ? s.data() : {}; };
+    try {
+      const [demo, fam, occ] = await Promise.all([get("demographics"), get("families"), get("occasions")]);
+      bars($("families"), fam, ["citrus", "floral", "woody", "oriental", "aquatic", "gourmand", "leather", "fougere"]);
+      bars($("occasions"), occ);
+      bars($("ages"), demo, ["age_18_24", "age_25_34", "age_35_44", "age_45_54", "age_55_plus"]);
+      bars($("genders"), demo, ["gender_male", "gender_female", "gender_unisex", "gender_unspecified"]);
+      const top = await db.collection("market_perfumes").orderBy("n", "desc").limit(30).get();
+      $("perfumes").innerHTML = top.empty ? '<p class="muted">Todavía no hay datos.</p>' :
+        "<table><tr><th>#</th><th>Ficha</th><th>Armarios</th></tr>" +
+        top.docs.map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.id)}</td><td>${nf.format(d.data().n || 0)}</td></tr>`).join("") + "</table>";
+    } catch (e) { $("families").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+
+  async function loadRules(db) {
+    try {
+      const snap = await db.collection("descubrir_reglas").where("dia", ">=", today()).orderBy("dia").get();
+      if (snap.empty) { $("rules").innerHTML = '<p class="muted">No hay reglas de hoy en adelante.</p>'; return; }
+      $("rules").innerHTML = "<table><tr><th>Día</th><th>Ficha</th><th>Público</th><th></th></tr>" + snap.docs.map((d) => {
+        const r = d.data(), p = r.publico || {};
+        const pub = Object.entries(p).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => k + ": " + v.join(", ")).join(" · ") || "todos";
+        return `<tr><td>${esc(r.dia)}</td><td>${esc(r.perfume)}${r.activa === false ? " <span class='muted'>(apagada)</span>" : ""}</td><td>${esc(pub)}</td>` +
+          `<td class="row"><button data-toggle="${esc(d.id)}" data-on="${r.activa !== false}">${r.activa === false ? "Encender" : "Apagar"}</button>` +
+          `<button data-del="${esc(d.id)}">Borrar</button></td></tr>`;
+      }).join("") + "</table>";
+      $("rules").querySelectorAll("[data-toggle]").forEach((b) => b.onclick = async () => {
+        await db.collection("descubrir_reglas").doc(b.dataset.toggle).update({ activa: b.dataset.on !== "true" }); loadRules(db);
+      });
+      $("rules").querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+        await db.collection("descubrir_reglas").doc(b.dataset.del).delete(); loadRules(db);
+      });
+    } catch (e) { $("rules").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+})();
+</script>
+</body>
+</html>

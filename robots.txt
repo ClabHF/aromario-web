@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /review-images.html
+Disallow: /consola.html
 
 Sitemap: https://aromario.app/sitemap.xml
