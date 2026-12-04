@@ -103,6 +103,7 @@
           <div><label for="rPaises">Países (MX, US…)</label><input id="rPaises"></div>
           <div><label for="rIdiomas">Idiomas (es, en…)</label><input id="rIdiomas"></div>
         </div>
+        <label class="row" style="font-weight:600"><input id="rPatrocinada" type="checkbox" style="width:auto;margin:0"> Patrocinada <span class="muted" style="font-weight:400">(su tarjeta dirá «Promocionada»; mismos candados)</span></label>
         <div class="row" style="margin-top:12px"><button class="primary" id="addRule">Crear regla</button><span id="ruleErr" class="err"></span></div>
       </div>
       <div class="card"><h2>Reglas de hoy en adelante</h2><div id="rules"></div></div>
@@ -177,8 +178,8 @@
         paises: list($("rPaises").value).map((s) => s.toUpperCase()), idiomas: list($("rIdiomas").value)
       };
       try {
-        await db.collection("descubrir_reglas").add({ perfume, dia, activa: true, prioridad: Number($("rPrioridad").value) || 0, publico });
-        $("rPerfume").value = ""; loadRules(db);
+        await db.collection("descubrir_reglas").add({ perfume, dia, activa: true, prioridad: Number($("rPrioridad").value) || 0, patrocinada: $("rPatrocinada").checked, publico });
+        $("rPerfume").value = ""; $("rPatrocinada").checked = false; loadRules(db);
       } catch (e) { $("ruleErr").textContent = e.message; }
     };
   }
@@ -215,7 +216,7 @@
       $("rules").innerHTML = "<table><tr><th>Día</th><th>Ficha</th><th>Público</th><th></th></tr>" + snap.docs.map((d) => {
         const r = d.data(), p = r.publico || {};
         const pub = Object.entries(p).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => k + ": " + v.join(", ")).join(" · ") || "todos";
-        return `<tr><td>${esc(r.dia)}</td><td>${esc(r.perfume)}${r.activa === false ? " <span class='muted'>(apagada)</span>" : ""}</td><td>${esc(pub)}</td>` +
+        return `<tr><td>${esc(r.dia)}</td><td>${esc(r.perfume)}${r.patrocinada === true ? " <span class='muted'>(patrocinada)</span>" : ""}${r.activa === false ? " <span class='muted'>(apagada)</span>" : ""}</td><td>${esc(pub)}</td>` +
           `<td class="row"><button data-toggle="${esc(d.id)}" data-on="${r.activa !== false}">${r.activa === false ? "Encender" : "Apagar"}</button>` +
           `<button data-del="${esc(d.id)}">Borrar</button></td></tr>`;
       }).join("") + "</table>";
