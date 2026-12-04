@@ -1,5 +1,7 @@
 /* AROMARIO — comportamiento del sitio (sin librerías) */
 (function () {
+  // Dirección limpia: /index.html → /
+  try { if (/\/index\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash); } catch (e) {}
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Barra superior: cristal al hacer scroll
