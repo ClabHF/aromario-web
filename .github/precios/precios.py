@@ -129,14 +129,24 @@ def num(x):
         return None
 
 
+OFERTAS_DESCARTADAS = 0
+
+
 def precio(venta, lista, moneda):
-    """[precio, moneda] o [precio, moneda, lista] si la lista es mayor; None si no hay precio válido."""
+    """[precio, moneda] o [precio, moneda, lista] si la lista es mayor; None si no hay precio válido.
+
+    Guarda (2026-12-06): si hay precio de lista y la venta es menor que la mitad de la lista, la
+    venta es de otra variante (la más chica) y se descarta: se usa la lista como precio."""
+    global OFERTAS_DESCARTADAS
     venta, lista = num(venta), num(lista)
     moneda = (moneda or '').strip().upper()
     if venta is None and lista is not None:
         venta, lista = lista, None
     if venta is None or len(moneda) != 3:
         return None
+    if lista is not None and venta < 0.5 * lista:
+        OFERTAS_DESCARTADAS += 1
+        return [round(lista, 2), moneda]
     p = [round(venta, 2), moneda]
     if lista is not None and lista > venta + 0.004:
         p.append(round(lista, 2))
@@ -410,7 +420,8 @@ def correr():
         f = fuentes.get(t)
         lin.append(f'| {t} | {cuentas[t]["enlaces"]} | {cuentas[t]["con_precio"]} | '
                    f'{(f["origen"] + " " + f["fecha"]) if f else "sin precio"} |')
-    lin += ['', f'Total: {sum(len(v) for v in precios.values())} enlaces con precio en {len(precios)} fichas.']
+    lin += ['', f'Total: {sum(len(v) for v in precios.values())} enlaces con precio en {len(precios)} fichas.',
+            f'Ofertas descartadas por absurdas (<50% de lista): {OFERTAS_DESCARTADAS}.']
     informe = '\n'.join(lin)
     print(informe)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
