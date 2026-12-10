@@ -45,19 +45,6 @@
   var fine = window.matchMedia && window.matchMedia('(hover:hover)').matches;
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
 
-  // Aparición suave al hacer scroll, también en navegadores sin animation-timeline
-  var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
-  if (!reduce && !hasTimeline && 'IntersectionObserver' in window) {
-    var rio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.rise').forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight) return;
-      el.classList.remove('rise'); el.classList.add('rise-fallback'); rio.observe(el);
-    });
-  }
-
   // Reflejo de cristal que sigue al dedo o al mouse
   if (!reduce) {
     document.querySelectorAll('.tile,.guide,.step,.float-card').forEach(function (el) {

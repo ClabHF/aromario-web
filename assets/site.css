@@ -378,8 +378,6 @@ html{-webkit-tap-highlight-color:transparent}
 .phone .screen video{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
 
 /* video dentro del teléfono */
-.rise-fallback{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rise-fallback.in{opacity:1;transform:none}
 
 /* pantalla de entrada: el logo aparece letra por letra (menos de un segundo) */
 .boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding-left:.3em;background:var(--ice);pointer-events:none;animation:bootout .35s .55s ease forwards}
@@ -535,3 +533,27 @@ html{-webkit-tap-highlight-color:transparent}
 .store-badge-link .ios-count{font-size:.72rem;padding:.2rem .5rem}
 .hero-cta,.wl-stores{align-items:flex-start}
 @media (max-width:420px){.cta{padding-left:1rem;padding-right:1rem}.cta .store-badge-link .store-badge{height:40px}.cta .store-badge-link{margin:.3rem .15rem}}
+
+/* ===== Portada editorial (2026-12-09): sin tics de «página hecha con IA». Solo afecta a body.home ===== */
+.home{background:var(--ice)}
+.home .hero-meta{display:block;max-width:34rem}
+.home .shine::after{display:none}
+/* funciones: lista editorial abierta, sin cristal ni sombra */
+.feats{border-top:1px solid var(--glass-edge)}
+.feat{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:.4rem clamp(1.5rem,5vw,4rem);padding:1.9rem 0;border-bottom:1px solid var(--glass-edge)}
+.feat h3{grid-row:span 4;font-size:clamp(1.5rem,2.4vw,1.85rem);font-weight:600}
+.feat>:not(h3){grid-column:2;max-width:40rem}
+.feat p{color:var(--muted);font-size:1rem}
+.feat .lamp{display:inline-block;width:22px;height:auto;margin-inline-end:.5rem;vertical-align:-2px}
+.feat .tile-link a{color:var(--steel);font-weight:600}
+.feat .disc{display:block;margin-top:.2rem;color:var(--muted);font-size:.8rem;line-height:1.45}
+@media (max-width:760px){.feat{grid-template-columns:minmax(0,1fr);padding:1.5rem 0}.feat h3{grid-row:auto}.feat>:not(h3){grid-column:1}}
+/* pasos: sin números ni tarjetas */
+.home .step{background:none;border:0;border-top:1px solid var(--glass-edge);border-radius:0;padding:1.5rem 0 0}
+.home .step h3{margin-top:0}
+/* recorrido de Hoy: sin círculos numerados ni cristal */
+.home .story-steps li{grid-template-columns:minmax(0,1fr);border:0;border-inline-start:2px solid var(--glass-edge);border-radius:0;padding:.7rem 1.1rem}
+.home .story-steps li.on{background:none;box-shadow:none;border-inline-start-color:var(--steel)}
+/* llamada final: fondo Navy plano, sin brillo */
+.home .cta{background:#1B3A5C}
+.home .cta::before{display:none}
