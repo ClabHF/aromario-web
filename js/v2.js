@@ -9,12 +9,11 @@ var b=d.querySelector('.burger');b.addEventListener('click',function(){var o=h.c
 h.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');b.setAttribute('aria-expanded','false')})});
 var v=d.querySelector('[data-moment]');if('IntersectionObserver' in window&&v){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){v.classList.add('lit');io.disconnect()}},{threshold:.45});io.observe(v)}
 })();
-/* Logo del cierre: intro una sola vez por visitante, cuando entra en pantalla */
+/* Logo del cierre: intro una vez por carga de página, cuando entra en pantalla */
 (function(){
 var el=document.querySelector('[data-logo]');if(!el)return;var img=el.querySelector('img');
 function done(){el.classList.remove('pre');el.classList.add('done')}
-var seen=false;try{seen=localStorage.getItem('aromario_logo_intro')==='1'}catch(e){}
-if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){done();return}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){done();return}
 var c=document.createElement('canvas');c.width=520;c.height=640;var gl=c.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!gl){done();return}
 el.classList.add('pre');el.insertBefore(c,img.nextSibling);
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
@@ -27,7 +26,7 @@ var v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttri
 function draw(){if(fin)return;if(v.readyState>=2){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}requestAnimationFrame(draw)}
 function end(){if(fin)return;fin=true;done();setTimeout(function(){c.remove()},700)}
 v.addEventListener('ended',end);v.addEventListener('error',end);
-function start(){if(run)return;run=true;try{localStorage.setItem('aromario_logo_intro','1')}catch(e){}
+function start(){if(run)return;run=true;
  v.src=img.getAttribute('src').replace('aromario-logo.webp','logo-intro.mp4');
  var pr=v.play();if(pr&&pr.catch)pr.catch(end);requestAnimationFrame(draw);setTimeout(function(){if(v.currentTime<.1)end()},5000)}
 var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();start()}},{threshold:.6});io.observe(el);
