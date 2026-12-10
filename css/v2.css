@@ -567,3 +567,16 @@ body.article .hero-img{width:calc(100% + 120px);max-width:calc(100vw - 2*var(--g
 header.top.open{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:var(--line)}
 @media (max-width:900px){header.top.open nav{top:76px;bottom:0;overflow-y:auto;overscroll-behavior:contain}html:has(header.top.open){overflow:hidden}}
 @media (max-width:600px){header.top.open nav{top:68px}}
+
+/* Logo del cierre: intro de rayos una vez (canvas WebGL desde video con alfa apilado) y luego brillo de vez en cuando */
+.end .lmark{position:absolute;left:50%;transform:translateX(-50%);bottom:198px;height:calc(411px * var(--k));aspect-ratio:520/640}
+.lmark img,.lmark canvas,.lmark .lm-glint{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lmark img{transition:opacity .5s ease}
+.lmark canvas{transition:opacity .5s ease}
+.lmark.pre img,.lmark.done canvas{opacity:0}
+.lmark .lm-glint{opacity:0;pointer-events:none;-webkit-mask:url(../img/logo/aromario-logo.webp) center/contain no-repeat;mask:url(../img/logo/aromario-logo.webp) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) no-repeat;background-size:300% 100%;background-position:150% 0;mix-blend-mode:screen}
+.lmark.done .lm-glint{opacity:1;animation:lm-glint 7s ease-in-out 1.2s infinite}
+.lmark.done img{animation:lm-glow 7s ease-in-out 1.2s infinite}
+@keyframes lm-glint{0%{background-position:150% 0}16%,100%{background-position:-50% 0}}
+@keyframes lm-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(141,180,220,0))}9%{filter:drop-shadow(0 0 22px rgba(141,180,220,.55))}22%{filter:drop-shadow(0 0 0 rgba(141,180,220,0))}}
+@media (max-width:600px){.end .lmark{bottom:222px}}
