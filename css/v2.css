@@ -562,3 +562,8 @@ header.top details.lang{display:block}
 body.article .page-hero .wrap{max-width:720px}
 body.article .hero-img{width:calc(100% + 120px);max-width:calc(100vw - 2*var(--gut));margin-inline-start:-60px}
 @media (max-width:900px){body.article .hero-img{width:100%;margin-inline-start:0}}
+
+/* Menú móvil abierto: sin backdrop-filter en el encabezado (si no, el panel fixed queda atado a sus 76px y se ve la página detrás) */
+header.top.open{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:var(--line)}
+@media (max-width:900px){header.top.open nav{top:76px;bottom:0;overflow-y:auto;overscroll-behavior:contain}html:has(header.top.open){overflow:hidden}}
+@media (max-width:600px){header.top.open nav{top:68px}}
