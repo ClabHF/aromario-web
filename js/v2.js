@@ -5,8 +5,11 @@ d.querySelector('.theme').addEventListener('click',function(){
  var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
  r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('aromario_theme',r.dataset.theme)}catch(e){}sync()});
 function sync(){var t=d.querySelector('.theme'),k=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;t.setAttribute('aria-checked',k?'true':'false')}sync();
-var b=d.querySelector('.burger');b.addEventListener('click',function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)});
-h.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');b.setAttribute('aria-expanded','false')})});
+var b=d.querySelector('.burger'),bOpen=b.getAttribute('aria-label'),bClose={es:'Cerrar menú',en:'Close menu',pt:'Fechar menu',fr:'Fermer le menu',de:'Menü schließen',it:'Chiudi menu',ar:'إغلاق القائمة',tr:'Menüyü kapat',pl:'Zamknij menu',ro:'Închide meniul',el:'Κλείσιμο μενού',hu:'Menü bezárása',cs:'Zavřít nabídku',nl:'Menu sluiten'}[(r.lang||'es').slice(0,2)]||bOpen;
+function setB(o){b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?bClose:bOpen)}
+var nv=h.querySelector('nav'),dl=h.querySelector('.btn.sm');if(nv&&dl){var na=d.createElement('a');na.className='nav-dl';na.href=dl.getAttribute('href');na.textContent=dl.textContent;nv.appendChild(na)}
+b.addEventListener('click',function(){setB(h.classList.toggle('open'))});
+h.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');setB(false)})});
 var v=d.querySelector('[data-moment]');if('IntersectionObserver' in window&&v){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){v.classList.add('lit');io.disconnect()}},{threshold:.45});io.observe(v)}
 })();
 /* Logo del cierre: intro una vez por carga de página, cuando entra en pantalla */
