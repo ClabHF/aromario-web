@@ -3,4 +3,9 @@ Allow: /
 Disallow: /review-images.html
 Disallow: /consola.html
 
+Disallow: /*.json$
+Disallow: /*.json.sig$
+Disallow: /data/
+Disallow: /datos/
+
 Sitemap: https://aromario.app/sitemap.xml

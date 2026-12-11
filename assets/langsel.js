@@ -1,5 +1,5 @@
 /* Aromario — selector de idioma (botón con globo). La elección se guarda en
-   localStorage "aromario_lang"; "Automático" vuelve al idioma del navegador. */
+   localStorage "aromario_lang"; "Automático" vuelve a la portada en español. */
 (function () {
   var KEY = "aromario_lang";
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
@@ -27,8 +27,7 @@
     var auto = menu.querySelector('[data-langsel="auto"]');
     if (auto) auto.addEventListener("click", function () {
       save("auto");
-      var n = (navigator.language || "").toLowerCase().slice(0, 2);
-      var a = menu.querySelector('a[data-langsel="' + n + '"]') || menu.querySelector('a[data-langsel="es"]');
+      var a = menu.querySelector('a[data-langsel="es"]');
       if (a && !a.classList.contains("current")) location.href = a.getAttribute("href") + location.search + location.hash;
       else close();
     });
