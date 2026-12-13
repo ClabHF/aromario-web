@@ -85,6 +85,9 @@
         <div class="card"><h2>Género</h2><div id="genders"></div></div>
       </div>
       <div class="card"><h2>Perfumes en más armarios</h2><div id="perfumes"></div></div>
+      <div class="card"><h2>Perfumes en más listas de deseo</h2>
+        <p class="muted">Uso interno: agregado sin nombres ni cuentas. No publicar este ranking como «los más deseados en Aromario».</p>
+        <div id="deseos"><p class="muted">Cargando…</p></div></div>
     </div>
 
     <div id="tab-descubrir" class="hidden">
@@ -159,14 +162,14 @@
         if (!adm.exists) throw new Error("Esta cuenta no está en admins. Su uid: " + u.uid);
         $("who").textContent = "Dentro como " + (u.displayName || "admin");
         show("app", true);
-        loadMarket(db); loadRules(db);
+        loadMarket(db); loadWishlist(db); loadRules(db);
       } catch (e) { show("login", true); $("loginErr").textContent = e.message; }
     });
     document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       show("tab-mercado", b.dataset.tab === "mercado"); show("tab-descubrir", b.dataset.tab === "descubrir");
     });
-    $("reload").onclick = () => loadMarket(db);
+    $("reload").onclick = () => { loadMarket(db); loadWishlist(db); };
     $("rDia").value = today();
     $("addRule").onclick = async () => {
       $("ruleErr").textContent = "";
@@ -207,6 +210,32 @@
         "<table><tr><th>#</th><th>Ficha</th><th>Armarios</th></tr>" +
         top.docs.map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.id)}</td><td>${nf.format(d.data().n || 0)}</td></tr>`).join("") + "</table>";
     } catch (e) { $("families").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+
+  // Top de deseos (orden de Claudio, 2026-12-13): se agrega en el navegador desde
+  // wardrobes/{uid}.wishlistIds, solo conteos por ficha. Ningún uid ni cuenta sale en pantalla.
+  async function loadWishlist(db) {
+    const el = $("deseos");
+    try {
+      const snap = await db.collection("wardrobes").get();
+      const counts = new Map();
+      let users = 0, total = 0;
+      snap.forEach((d) => {
+        const ids = Array.isArray(d.data().wishlistIds) ? d.data().wishlistIds : [];
+        const uniq = [...new Set(ids.filter((x) => typeof x === "string" && x))];
+        if (!uniq.length) return;
+        users++; total += uniq.length;
+        uniq.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+      });
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
+      el.innerHTML = !top.length ? '<p class="muted">Todavía no hay deseos.</p>' :
+        `<p class="muted">${nf.format(total)} perfumes en deseos · ${nf.format(users)} usuarios con deseos · ${nf.format(counts.size)} fichas distintas</p>` +
+        "<table><tr><th>#</th><th>Ficha</th><th>Listas</th></tr>" +
+        top.map(([id, n], i) => `<tr><td>${i + 1}</td><td>${esc(id)}</td><td>${nf.format(n)}</td></tr>`).join("") + "</table>";
+    } catch (e) {
+      el.innerHTML = `<p class="err">No se pudo leer deseos: ${esc(e.message)}</p>` +
+        '<p class="muted">Si es permiso denegado, las reglas de Firestore tienen que dejar leer wardrobes a las cuentas de admins.</p>';
+    }
   }
 
   async function loadRules(db) {
