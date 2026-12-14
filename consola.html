@@ -257,9 +257,9 @@
       const stores = [...new Set([...tracked, ...totals.keys()])].sort();
       if (!stores.length) { el.innerHTML = '<p class="muted">Todavía no hay tiendas en la lista.</p>'; return; }
       const rows = await Promise.all(stores.map(async (store) => {
-        const days = await db.collection("store_clicks").doc(store).collection("days")
-          .orderBy(firebase.firestore.FieldPath.documentId(), "desc").limit(14).get();
-        const detail = days.docs.map((d) => esc(d.id) + ": " + nf.format(d.data().total || 0)).join(" · ");
+        const days = await db.collection("store_clicks").doc(store).collection("days").get();
+        const detail = days.docs.slice().sort((a, b) => b.id.localeCompare(a.id)).slice(0, 14)
+          .map((d) => esc(d.id) + ": " + nf.format(d.data().total || 0)).join(" · ");
         return `<tr><td>${esc(store)}${tracked.includes(store) ? "" : ' <span class="muted">(fuera de la lista)</span>'}</td>` +
           `<td>${nf.format(totals.get(store) || 0)}</td><td>${detail || '<span class="muted">sin días todavía</span>'}</td></tr>`;
       }));
