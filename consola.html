@@ -88,6 +88,9 @@
       <div class="card"><h2>Perfumes en más listas de deseo</h2>
         <p class="muted">Uso interno: agregado sin nombres ni cuentas. No publicar este ranking como «los más deseados en Aromario».</p>
         <div id="deseos"><p class="muted">Cargando…</p></div></div>
+      <div class="card"><h2>Clics a tiendas en lista</h2>
+        <p class="muted">Solo las tiendas de <code>config/store_click_tracking</code> (sin afiliado, p. ej. Le Fragrance Club). Conteo anónimo de la app: total y desglose por día.</p>
+        <div id="clicsTienda"><p class="muted">Cargando…</p></div></div>
     </div>
 
     <div id="tab-descubrir" class="hidden">
@@ -162,14 +165,14 @@
         if (!adm.exists) throw new Error("Esta cuenta no está en admins. Su uid: " + u.uid);
         $("who").textContent = "Dentro como " + (u.displayName || "admin");
         show("app", true);
-        loadMarket(db); loadWishlist(db); loadRules(db);
+        loadMarket(db); loadWishlist(db); loadStoreClicks(db); loadRules(db);
       } catch (e) { show("login", true); $("loginErr").textContent = e.message; }
     });
     document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
       document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       show("tab-mercado", b.dataset.tab === "mercado"); show("tab-descubrir", b.dataset.tab === "descubrir");
     });
-    $("reload").onclick = () => { loadMarket(db); loadWishlist(db); };
+    $("reload").onclick = () => { loadMarket(db); loadWishlist(db); loadStoreClicks(db); };
     $("rDia").value = today();
     $("addRule").onclick = async () => {
       $("ruleErr").textContent = "";
@@ -235,6 +238,35 @@
     } catch (e) {
       el.innerHTML = `<p class="err">No se pudo leer deseos: ${esc(e.message)}</p>` +
         '<p class="muted">Si es permiso denegado, las reglas de Firestore tienen que dejar leer wardrobes a las cuentas de admins.</p>';
+    }
+  }
+
+  // Clics por tienda en lista (orden de Claudio, 2026-12-13): store_clicks/{tienda}.total y
+  // store_clicks/{tienda}/days/{yyyy-MM-dd}.total, leídos como admin. La lista sale de
+  // config/store_click_tracking; una tienda en lista sin clics todavía sale en 0.
+  async function loadStoreClicks(db) {
+    const el = $("clicsTienda");
+    try {
+      const [cfg, snap] = await Promise.all([
+        db.collection("config").doc("store_click_tracking").get(),
+        db.collection("store_clicks").get()
+      ]);
+      const tracked = cfg.exists && Array.isArray(cfg.data().stores) ? cfg.data().stores : [];
+      const totals = new Map();
+      snap.forEach((d) => totals.set(d.id, Number(d.data().total || 0)));
+      const stores = [...new Set([...tracked, ...totals.keys()])].sort();
+      if (!stores.length) { el.innerHTML = '<p class="muted">Todavía no hay tiendas en la lista.</p>'; return; }
+      const rows = await Promise.all(stores.map(async (store) => {
+        const days = await db.collection("store_clicks").doc(store).collection("days")
+          .orderBy(firebase.firestore.FieldPath.documentId(), "desc").limit(14).get();
+        const detail = days.docs.map((d) => esc(d.id) + ": " + nf.format(d.data().total || 0)).join(" · ");
+        return `<tr><td>${esc(store)}${tracked.includes(store) ? "" : ' <span class="muted">(fuera de la lista)</span>'}</td>` +
+          `<td>${nf.format(totals.get(store) || 0)}</td><td>${detail || '<span class="muted">sin días todavía</span>'}</td></tr>`;
+      }));
+      el.innerHTML = "<table><tr><th>Tienda</th><th>Clics</th><th>Últimos 14 días</th></tr>" + rows.join("") + "</table>";
+    } catch (e) {
+      el.innerHTML = `<p class="err">No se pudo leer clics por tienda: ${esc(e.message)}</p>` +
+        '<p class="muted">Si es permiso denegado, faltan las reglas de config/store_click_tracking y store_clicks en Firestore.</p>';
     }
   }
 
