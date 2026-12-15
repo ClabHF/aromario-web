@@ -189,12 +189,12 @@ section{position:relative}
  :root{--k:.62}
  header.top{height:68px}header.top .wrap{gap:12px}.wm{font-size:15px}
  html{scroll-padding-top:70px}
- .hero{min-height:800px}
- .hero h1{top:96px}
- .hero .b0{bottom:300px}
- .hero .pick{left:auto;right:12px;bottom:318px;min-width:0;padding:10px 14px}
- .hero .pick b{font-size:18px}.hero .pick .s{display:none}.hero .pick .label{font-size:10px;letter-spacing:.1em}.hero .pick{right:8px!important;bottom:360px!important;padding:8px 11px!important;border-radius:14px!important;max-width:112px}
- .hero .base{min-height:0;padding:22px 0 26px}
+ .hero{min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:96px}
+ .hero h1{position:static;grid-row:1;grid-column:1}
+ .hero .b0{position:relative;grid-row:2;grid-column:1;justify-self:left;left:min(50%,calc(100% - var(--gut) - 184px));bottom:auto;margin:clamp(36px,7svh,64px) 0 calc(var(--h) * var(--k) * .36 + 18px)}
+ .hero .pick{position:relative;grid-row:2;grid-column:1;justify-self:right;align-self:center;left:auto;bottom:auto;margin-right:var(--gut);min-width:0;max-width:118px;padding:8px 11px;border-radius:14px}
+ .hero .pick b{font-size:18px}.hero .pick .s{display:none}.hero .pick .label{font-size:10px;letter-spacing:.1em}
+ .hero .base{position:relative;grid-row:3;grid-column:1;min-height:0;padding:22px 0 26px}
  .hero .base .wrap{flex-direction:column;align-items:stretch;gap:16px}
  .act{justify-content:center}.act .lnk{order:3;width:100%;justify-content:center;margin:0}
  .badge img{height:42px}
