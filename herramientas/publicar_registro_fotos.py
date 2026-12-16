@@ -79,6 +79,10 @@ def main():
         )
         git(repo, "config", "user.name", "Bishi")
         git(repo, "config", "user.email", "clabhfdevelopment@gmail.com")
+        # Solo el registro y su firma en el árbol de trabajo; sin esto el checkout
+        # bajaría todos los blobs del sitio.
+        git(repo, "sparse-checkout", "init", "--no-cone")
+        git(repo, "sparse-checkout", "set", f"/{ARCHIVO}", f"/{ARCHIVO}.sig")
         hay_rama = bool(
             subprocess.run(
                 ["git", "ls-remote", remote, f"refs/heads/{RAMA}"],
