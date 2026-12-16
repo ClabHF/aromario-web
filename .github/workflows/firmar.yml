@@ -1,14 +1,21 @@
-# Firma de los archivos que la app aplica (orden de Claudio, 1.1.33). Cada vez que llega a main un
-# verified_photos.json o un precios.json nuevo (p. ej. subido a mano), se firma y se publica <archivo>.sig.
-# 2026-11-13: también descargas.json, el manifiesto de datos de la nube que prepara datos/publicar_datos.py de
-# aromario-app; después Bishi lo activa en descargas.aromario.app con el mismo script (la clave no sale de aquí).
-# El proceso nocturno de precios firma su propio precios.json (precios.yml).
+# Firma de los archivos que la app aplica (orden de Claudio, 1.1.33).
+#
+# Registro de fotos (arreglo 2026-12-16): verified_photos.json se publica en la rama de
+# preparación `registro-fotos`, que Pages no sirve. Este workflow lo firma ahí, verifica la
+# firma contra la clave pública de la app y promueve a main UN solo commit con el JSON y su
+# firma juntos. Antes el JSON llegaba a main y la firma en otro commit 16-36 s después;
+# quien descargaba en esa ventana recibía JSON nuevo con firma vieja y la app lo rechazaba
+# (23 eventos en 18 usuarios en 24 h el 2026-12-16).
+#
+# En main sigue el camino de respaldo: si verified_photos.json, precios.json o
+# descargas.json llegan directos a main (p. ej. subidos a mano), se firman y se publica
+# <archivo>.sig. El proceso nocturno de precios firma su propio precios.json (precios.yml).
 # Secreto: FIRMA_CLAVE_PRIVADA (Settings > Secrets and variables > Actions). Ver .github/firma/firmar.py.
 name: Firmar archivos de la app
 
 on:
   push:
-    branches: [main]
+    branches: [main, registro-fotos]
     paths: ['verified_photos.json', 'precios.json', 'descargas.json']
   workflow_dispatch:
 
@@ -25,13 +32,55 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Firmar
         env:
           FIRMA_CLAVE_PRIVADA: ${{ secrets.FIRMA_CLAVE_PRIVADA }}
+          FIRMA_REQUERIDA: ${{ github.ref == 'refs/heads/registro-fotos' && '1' || '0' }}
         run: |
           pip install -q cryptography
-          python3 .github/firma/firmar.py verified_photos.json precios.json descargas.json
-      - name: Publicar firmas
+          if [ "$GITHUB_REF" = "refs/heads/registro-fotos" ]; then
+            python3 .github/firma/firmar.py verified_photos.json
+            test -s verified_photos.json.sig
+          else
+            python3 .github/firma/firmar.py verified_photos.json precios.json descargas.json
+          fi
+      - name: Promover registro de fotos a main en un solo commit
+        if: github.ref == 'refs/heads/registro-fotos'
+        run: |
+          set -euo pipefail
+          git config user.name "aromario-firma[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          STAGING_SHA="$(git rev-parse HEAD)"
+          MENSAJE="$(git log -1 --format=%s)"
+          cp verified_photos.json /tmp/verified_photos.json
+          cp verified_photos.json.sig /tmp/verified_photos.json.sig
+          for i in 1 2 3 4; do
+            git fetch -q origin main
+            git checkout -q -B main origin/main
+            cp /tmp/verified_photos.json verified_photos.json
+            cp /tmp/verified_photos.json.sig verified_photos.json.sig
+            git add verified_photos.json verified_photos.json.sig
+            if git diff --cached --quiet; then
+              echo "Sin cambios: main ya tiene este registro y su firma"
+              exit 0
+            fi
+            git commit -q -m "$MENSAJE"
+            if git push origin HEAD:main; then
+              echo "Promovido a main: $(git rev-parse --short HEAD)"
+              # Dejar la rama de preparación alineada con main, solo si nadie empujó
+              # otro registro mientras tanto; si empujó, su corrida lo promueve.
+              git push --force-with-lease="registro-fotos:$STAGING_SHA" origin HEAD:registro-fotos \
+                || echo "registro-fotos cambió durante la promoción; queda para su corrida"
+              exit 0
+            fi
+            echo "main se movió; reintento $i"
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Publicar firmas (respaldo en main)
+        if: github.ref != 'refs/heads/registro-fotos'
         run: |
           ls *.sig >/dev/null 2>&1 || { echo "Sin firmas (falta el secreto)"; exit 0; }
           for f in verified_photos.json.sig precios.json.sig descargas.json.sig; do [ -f "$f" ] && git add "$f"; done
