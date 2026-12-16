@@ -608,3 +608,5 @@ header.top nav .nav-dl{display:none}
 .buycard .acts{display:flex;gap:10px;flex-wrap:wrap}
 .btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 @media(max-width:760px){.comprar .c{grid-template-columns:1fr}.buycard img{height:190px}.buycard .b{padding:22px}}
+header.top nav a{white-space:nowrap}
+@media(max-width:1180px){header.top nav{gap:20px}}
