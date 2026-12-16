@@ -75,7 +75,11 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="registro-fotos-") as tmp:
         repo = pathlib.Path(tmp) / "web"
-        subprocess.run(["git", "clone", "-q", remote, str(repo)], check=True)
+        # Clon parcial: el repo web pesa cientos de MB y solo hace falta un archivo.
+        subprocess.run(
+            ["git", "clone", "-q", "--filter=blob:none", "--no-checkout", remote, str(repo)],
+            check=True,
+        )
         git(repo, "config", "user.name", "Bishi")
         git(repo, "config", "user.email", "clabhfdevelopment@gmail.com")
         git(repo, "fetch", "-q", "origin")
