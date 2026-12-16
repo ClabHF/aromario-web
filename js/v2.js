@@ -1,3 +1,4 @@
+(function(){var p=location.pathname;if(/\/index\.html$/.test(p)&&history.replaceState)history.replaceState(null,'',p.slice(0,-10)+location.search+location.hash)})();
 (function(){
 var d=document,r=d.documentElement,h=d.querySelector('header.top');
 function onS(){h.classList.toggle('stuck',scrollY>20)}addEventListener('scroll',onS,{passive:true});onS();
