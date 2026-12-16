@@ -36346,6 +36346,8 @@
   "riiffs_inspiro_men",
   "riiffs_inspiro_women",
   "riiffs_intrepid_for_men",
+  "riiffs_lunar_blush",
+  "riiffs_lunar_pulse",
   "riiffs_momento",
   "riiffs_momento_liquid_gold",
   "riiffs_noor",
@@ -88317,7 +88319,9 @@
   "zimaya_modhesh_noble": 17,
   "zimaya_oscar": 17,
   "zimaya_siada_nova": 17,
-  "zimaya_zukhruf_cherry": 17
+  "zimaya_zukhruf_cherry": 17,
+  "riiffs_lunar_blush": 17,
+  "riiffs_lunar_pulse": 17
  },
  "default_ext": "webp",
  "photo_ext": {},
