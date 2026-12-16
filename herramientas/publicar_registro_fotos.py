@@ -11,9 +11,10 @@ verifica la firma contra la clave pública de la app y promueve a main un solo
 commit con JSON y firma juntos. Este script espera a ver esa promoción en
 origin/main y comprueba que el blob promovido es exactamente el archivo dado.
 
-Base de preparación: si `registro-fotos` va por delante de main (hay un registro
-esperando promoción), se construye encima de ella para no pisarlo. Si las ramas
-divergieron, se para y se avisa: hay que reconciliar a mano antes de publicar.
+Base de preparación: si `registro-fotos` trae un registro distinto al de main
+(hay uno esperando promoción), se construye encima de ella para no pisarlo.
+La promoción copia solo el par JSON+firma sobre el main vigente, así que otros
+cambios en main mientras tanto no se pierden.
 
 La credencial sale del remote `origin` del clon local de aromario-web
 (~/workspace/aromario-web-repo por defecto, o --repo). Nunca se imprime.
@@ -38,14 +39,6 @@ def git(repo, *args, check=True, capture=False):
         capture_output=capture,
         text=True,
     )
-
-
-def existe_ref(repo, ref):
-    return git(repo, "rev-parse", "--verify", "-q", ref, check=False).returncode == 0
-
-
-def es_ancestro(repo, a, b):
-    return git(repo, "merge-base", "--is-ancestor", a, b, check=False).returncode == 0
 
 
 def blob(repo, ref):
@@ -75,25 +68,31 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="registro-fotos-") as tmp:
         repo = pathlib.Path(tmp) / "web"
-        # Clon parcial: el repo web pesa cientos de MB y solo hace falta un archivo.
+        # Clon parcial y superficial: el repo web pesa cientos de MB y solo hace
+        # falta un archivo de la punta de main (y de la rama de preparación).
         subprocess.run(
-            ["git", "clone", "-q", "--filter=blob:none", "--no-checkout", remote, str(repo)],
+            [
+                "git", "clone", "-q", "--depth", "1", "--branch", "main",
+                "--filter=blob:none", "--no-checkout", remote, str(repo),
+            ],
             check=True,
         )
         git(repo, "config", "user.name", "Bishi")
         git(repo, "config", "user.email", "clabhfdevelopment@gmail.com")
-        git(repo, "fetch", "-q", "origin")
+        hay_rama = bool(
+            subprocess.run(
+                ["git", "ls-remote", remote, f"refs/heads/{RAMA}"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+        )
+        if hay_rama:
+            git(repo, "fetch", "-q", "--depth", "1", "origin", RAMA)
 
-        hay_rama = existe_ref(repo, f"origin/{RAMA}")
-        if hay_rama and es_ancestro(repo, "origin/main", f"origin/{RAMA}"):
+        if hay_rama and blob(repo, "FETCH_HEAD") != blob(repo, "origin/main"):
+            git(repo, "update-ref", f"refs/remotes/origin/{RAMA}", "FETCH_HEAD")
             base = f"origin/{RAMA}"  # registro esperando promoción: construir encima
-        elif not hay_rama or es_ancestro(repo, f"origin/{RAMA}", "origin/main"):
-            base = "origin/main"
         else:
-            sys.exit(
-                f"{RAMA} y main divergieron; reconciliar a mano antes de publicar "
-                "para no perder claves de ninguno de los dos lados"
-            )
+            base = "origin/main"
 
         git(repo, "checkout", "-q", "-B", RAMA, base)
         destino = repo / ARCHIVO
@@ -115,7 +114,7 @@ def main():
         limite = time.time() + args.espera_segundos
         while time.time() < limite:
             time.sleep(10)
-            git(repo, "fetch", "-q", "origin", "main")
+            git(repo, "fetch", "-q", "--depth", "1", "origin", "main")
             if blob(repo, "origin/main") == esperado:
                 sig = git(repo, "show", f"origin/main:{ARCHIVO}.sig", capture=True).stdout.strip()
                 if not sig:
