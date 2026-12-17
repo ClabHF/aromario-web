@@ -17,6 +17,11 @@ body.arm main{padding-top:0}
 .arm-mono{font:500 44px/1 "Cormorant Garamond",serif;color:#1B3A5C}
 .arm-brand{color:var(--soft);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin:12px 0 2px}
 .arm-name{font:500 20px/1.15 "Cormorant Garamond",serif;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.arm-acts{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:14px}
+.arm-btn{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;text-align:center;padding:0 12px}
+.arm-buy{background:var(--btn);color:var(--btn-ink)}
+.arm-wish{border:1px solid var(--line);color:var(--accent);background:#fff}
+.arm-ad{color:var(--soft);font-size:12px;max-width:560px;margin:0 auto 14px}
 .arm-msg{grid-column:1/-1;text-align:center;color:var(--ink-2);padding:40px 0}
 .arm-foot{text-align:center;padding:8px 0 72px}
 .arm-foot p{color:var(--ink-2);font-size:13px;max-width:560px;margin:0 auto 20px}
