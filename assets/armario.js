@@ -1,4 +1,4 @@
-/* Aromario — armario público aromario.app/u/usuario (17-dic). Opt-in desde la app: el documento
+/* Aromario — armario público aromario.app/u/{código de 16} (17-dic). Opt-in desde la app: el documento
    public_wardrobes/{usuario} de Firestore solo existe mientras el dueño lo tiene activado; apagarlo lo borra
    y el enlace deja de funcionar. Del documento solo se usan los ids de catálogo: nombre y marca salen de
    data/perfumes-ligero.json y la foto de verified_photos.json (como deseos.js). Un id que no está en el
@@ -36,11 +36,14 @@
   if (play) play.src = "/images/badges/google-play-" + lang + ".png";
   if (apple) apple.src = "/images/badges/app-store-" + lang + ".svg";
 
+  // 17-dic (Claudio): el enlace ya no lleva un nombre que se pueda adivinar, sino un código aleatorio de 16
+  // letras y números que genera la app. Los enlaces viejos con nombre (/u/clabhf) dan «ya no es público».
   function handle() {
-    var m = location.pathname.match(/^\/u\/([a-z0-9][a-z0-9._-]{2,19})\/?$/i);
+    var m = location.pathname.match(/^\/u\/([a-z0-9]{16})\/?$/);
     var h = m ? m[1] : new URLSearchParams(location.search).get("n");
-    return h && /^[a-z0-9][a-z0-9._-]{2,19}$/.test(h.toLowerCase()) ? h.toLowerCase() : null;
+    return h && /^[a-z0-9]{16}$/.test(h) ? h : null;
   }
+  var TITLE = { es: "Armario de perfumes", en: "Perfume wardrobe", pt: "Armário de perfumes", fr: "Garde-robe de parfums", de: "Parfümgarderobe", it: "Guardaroba di profumi", ar: "خزانة عطور", tr: "Parfüm dolabı", pl: "Szafa perfum", ro: "Garderobă de parfumuri", el: "Γκαρνταρόμπα αρωμάτων", hu: "Parfümgyűjtemény", cs: "Šatník parfémů", nl: "Parfumgarderobe" };
   // Comprar: mismo enlace de afiliado que deseos.js (Perfumania vía CJ).
   var CJ = "https://www.jdoqocy.com/click-101899442-15733833";
   var PLAY = "https://play.google.com/store/apps/details?id=com.aromario.app", STORE = "https://apps.apple.com/app/id6833511843";
@@ -94,9 +97,11 @@
   }
 
   var h = handle();
-  document.getElementById("arm-handle").textContent = h ? "@" + h : "";
+  // El código no se enseña: título fijo «Armario de perfumes» y sin la etiqueta «Armario de».
+  document.getElementById("arm-handle").textContent = TITLE[lang];
+  var kick = document.querySelector('[data-t="kicker"]'); if (kick) kick.hidden = true;
+  document.title = TITLE[lang] + " · Aromario";
   if (!h) { msg(T.gone); return; }
-  document.title = "@" + h + " · Aromario";
   msg(T.loading);
   Promise.all([readIds(h), fetch("/data/perfumes-ligero.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })])
     .then(function (res) {
