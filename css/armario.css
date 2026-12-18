@@ -1,31 +1,49 @@
-/* Armario público aromario.app/u/usuario (17-dic). Mismos tokens de v2.css; nada de colores nuevos. */
-.arm-bar{position:sticky;top:0;z-index:20;background:var(--frost);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.arm-bar .wrap{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap;padding:8px 0}
-.arm-bar .wm{margin-right:auto}
-.arm-cta{font-size:14px;font-weight:600;color:var(--ink)}
-.arm-badges{display:flex;gap:8px;align-items:center}
-.arm-badges img{height:40px;width:auto;display:block}
+/* Armario público aromario.app/u/#código (18-dic, maqueta 119): acabados de la portada (escena con luz, haz,
+   repisa de cristal, enlaces con subrayado) y la colección en lista. Mismos tokens de v2.css. Siempre en claro. */
+.ab{position:sticky;top:0;z-index:20;height:64px;background:var(--frost);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.ab .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ab .lnk{font-size:14px}
 body.arm main{padding-top:0}
-.arm-head{padding:48px 0 24px;text-align:center}
-.arm-head .label{display:block;margin-bottom:12px}
-.arm-head h1{font-size:var(--t-d3);overflow-wrap:anywhere}
-.arm-count{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;margin-top:14px}
-.arm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;padding-bottom:40px}
-.arm-card{background:var(--frost);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 12px 16px;box-shadow:0 18px 44px rgba(var(--sh),.08);display:flex;flex-direction:column;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.arm-photo{aspect-ratio:4/5;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
-.arm-photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
-.arm-mono{font:500 44px/1 "Cormorant Garamond",serif;color:#1B3A5C}
-.arm-brand{color:var(--soft);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin:12px 0 2px}
-.arm-name{font:500 20px/1.15 "Cormorant Garamond",serif;color:var(--ink);margin:0;overflow-wrap:anywhere}
-.arm-acts{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:14px}
-.arm-btn{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;text-align:center;padding:0 12px}
-.arm-buy{background:var(--btn);color:var(--btn-ink)}
-.arm-wish{border:1px solid var(--line);color:var(--accent);background:#fff}
-.arm-ad{color:var(--soft);font-size:12px;max-width:560px;margin:0 auto 14px}
-.arm-msg{grid-column:1/-1;text-align:center;color:var(--ink-2);padding:40px 0}
-.arm-foot{text-align:center;padding:8px 0 72px}
-.arm-foot p{color:var(--ink-2);font-size:13px;max-width:560px;margin:0 auto 20px}
+.ah{padding:72px 0 0;text-align:center}
+.ah .label{display:block;margin-bottom:18px}
+.ah h1{font-size:clamp(46px,7vw,96px);padding:0 20px}
+.ah .lede{margin:20px auto 0;text-align:center;padding:0 20px}
+.ah .row{display:flex;justify-content:center;gap:clamp(18px,4vw,64px);align-items:flex-end;margin:64px auto 0;padding:0 16px;min-height:120px}
+.ah .shelf{width:min(980px,94vw);margin:0 auto}
+.ah .pad{height:84px}
+.ah.lit .beam{animation:beam 2.4s var(--ease) .2s both}
+/* Frascos de la repisa: fotos del catálogo (pueden traer fondo blanco): multiplicar sobre la escena clara,
+   sin sombra del rectángulo ni reflejo; la sombra va en una elipse debajo. */
+.hb{position:relative;display:flex;align-items:flex-end;height:var(--h)}
+.hb img{display:block;height:100%;width:auto;max-width:28vw;object-fit:contain;mix-blend-mode:multiply}
+.hb:after{content:"";position:absolute;left:10%;right:10%;bottom:-8px;height:16px;border-radius:50%;background:radial-gradient(rgba(var(--sh),.28),transparent 70%);z-index:-1}
+.lst{width:min(760px,calc(100vw - 2*var(--gut)));margin:0 auto;padding:72px 0 24px}
+.lst h2{font-size:clamp(30px,3.4vw,44px);text-align:center;margin-bottom:28px}
+.lst ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lst li{display:flex;align-items:center;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);transition:background .3s}
+.lst li:hover{background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
+.bt{width:58px;height:76px;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.bt img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+.bt .mono{font:500 34px/1 "Cormorant Garamond",serif;color:var(--ink);align-self:center}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.br{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--soft)}
+.nm{font-family:"Cormorant Garamond",serif;font-size:clamp(21px,2vw,26px);line-height:1.1;color:var(--ink);margin:0;font-weight:400;overflow-wrap:anywhere}
+.ac{display:flex;gap:22px;white-space:nowrap}
+.ac .lnk{font-size:14px}.ac .buy{color:var(--ink)}
+.disc{text-align:center;color:var(--soft);font-size:12.5px;padding:22px 24px 0;max-width:560px;margin:0 auto}
+.arm-msg{text-align:center;color:var(--ink-2);padding:40px 0;list-style:none}
+.cl{text-align:center;padding:110px 24px 120px;margin-top:80px}
+.cl h2{font-size:clamp(38px,5vw,72px)}
+.cl .label{display:block;margin-bottom:14px}
+.cl .lede{margin:18px auto 30px;text-align:center}
+.cl .bd{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.af{border-top:1px solid var(--line);padding:28px 0 40px}
+.af .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.af .wm{font-size:15px;margin-inline-end:auto}
+.af a:not(.wm){color:var(--ink-2)}
 @media (max-width:640px){
-  .arm-bar .wrap{gap:6px 10px;min-height:0;padding:10px 0}.arm-bar .wm{font-size:16px}.arm-cta{order:3;width:100%;font-size:13px;text-align:center}.arm-badges{order:2}.arm-badges img{height:32px}
-  .arm-grid{grid-template-columns:repeat(2,1fr);gap:12px}.arm-name{font-size:17px}.arm-head{padding:32px 0 16px}
+  .ac{flex-direction:column;align-items:flex-end;gap:8px}
+  .ah{padding-top:52px}.ah .row{margin-top:48px;gap:14px}.ah .row .hb:nth-child(n+5){display:none}.hb{height:calc(var(--h) * .6)}.hb img{max-width:21vw}
+  .lst{padding-top:56px}.cl{padding:84px 22px 90px;margin-top:56px}
 }
+@media (prefers-reduced-motion:reduce){.ah.lit .beam{animation:none}}
