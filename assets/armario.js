@@ -75,7 +75,7 @@
     return CJ + "?url=" + encodeURIComponent("https://perfumania.com/search?q=" + encodeURIComponent(marca + " " + nombre));
   }
   // A mis deseos: abre la app en aromario://wish/{id} y la app lo guarda en Deseos. Sin la app: Android cae a
-  // Play (browser_fallback_url del intent); iPhone espera 1,5 s y, si la página sigue a la vista, va a la App
+  // Play (browser_fallback_url del intent); iPhone espera 2,5 s y, si la página sigue a la vista y con foco, va a la App
   // Store; en el ordenador va directo a Play (no hay app que abrir).
   function wishTap(id, e) {
     var deep = "aromario://wish/" + encodeURIComponent(id);
@@ -84,8 +84,14 @@
       location.href = "intent://wish/" + encodeURIComponent(id) + "#Intent;scheme=aromario;package=com.aromario.app;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
     } else if (IOS) {
       e.preventDefault();
-      var t = setTimeout(function () { if (!document.hidden) location.href = STORE; }, 1500);
-      document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(t); }, { once: true });
+      // 18-dic: Safari pregunta «¿Abrir en Aromario?» y, mientras la pregunta está a la vista, la página no se oculta:
+      // con 1,5 s fijos saltaba a la App Store y tapaba la pregunta. Ahora la pregunta (blur), abrir la app
+      // (visibilitychange/pagehide) o cualquier salida de la página cancelan la ida a la tienda.
+      var t = setTimeout(function () { if (!document.hidden && document.hasFocus()) location.href = STORE; }, 2500);
+      var stop = function () { clearTimeout(t); };
+      window.addEventListener("blur", stop, { once: true });
+      window.addEventListener("pagehide", stop, { once: true });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); }, { once: true });
       location.href = deep;
     }
   }
