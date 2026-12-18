@@ -102,7 +102,7 @@
           <div><label for="rDia">Día</label><input id="rDia" type="date"></div>
           <div><label for="rPrioridad">Prioridad</label><input id="rPrioridad" type="number" value="0"></div>
           <div><label for="rGeneros">Géneros (male, female, unisex, unspecified)</label><input id="rGeneros"></div>
-          <div><label for="rAmadas">Familias amadas (citrus, floral, woody, oriental, aquatic, gourmand, leather, fougere)</label><input id="rAmadas"></div>
+          <div><label for="rAmadas">Familias amadas (citrus, floral, woody, oriental, aquatic, gourmand, leather, fougere, fruity, spicy, fresh, green, chypre, oud)</label><input id="rAmadas"></div>
           <div><label for="rOdiadas">Familias odiadas</label><input id="rOdiadas"></div>
           <div><label for="rArmario">Tiene en el armario (ids)</label><input id="rArmario"></div>
           <div><label for="rDeseos">Tiene en Deseos (ids)</label><input id="rDeseos"></div>
@@ -130,6 +130,7 @@
   const LABELS = {
     citrus: "Cítricos", floral: "Florales", woody: "Amaderados", oriental: "Orientales", aquatic: "Acuáticos",
     gourmand: "Gourmand", leather: "Cuero", fougere: "Fougère",
+    fruity: "Frutales", spicy: "Especiadas", fresh: "Frescas", green: "Verdes", chypre: "Chipre", oud: "Oud",
     age_18_24: "18–24", age_25_34: "25–34", age_35_44: "35–44", age_45_54: "45–54", age_55_plus: "55+",
     gender_male: "Hombre", gender_female: "Mujer", gender_unisex: "Unisex", gender_unspecified: "Sin decir"
   };
@@ -204,7 +205,7 @@
     const get = async (id) => { const s = await db.collection("market_stats").doc(id).get(); return s.exists ? s.data() : {}; };
     try {
       const [demo, fam, occ] = await Promise.all([get("demographics"), get("families"), get("occasions")]);
-      bars($("families"), fam, ["citrus", "floral", "woody", "oriental", "aquatic", "gourmand", "leather", "fougere"]);
+      bars($("families"), fam, ["citrus", "floral", "woody", "oriental", "aquatic", "gourmand", "leather", "fougere", "fruity", "spicy", "fresh", "green", "chypre", "oud"]);
       bars($("occasions"), occ);
       bars($("ages"), demo, ["age_18_24", "age_25_34", "age_35_44", "age_45_54", "age_55_plus"]);
       bars($("genders"), demo, ["gender_male", "gender_female", "gender_unisex", "gender_unspecified"]);
