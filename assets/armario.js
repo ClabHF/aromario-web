@@ -1,4 +1,4 @@
-/* Aromario — armario público aromario.app/u/{código de 16} (17-dic). Opt-in desde la app: el documento
+/* Aromario — armario público aromario.app/u/#código de 16 (17-dic; 18-dic: enlace con # y diseño de la maqueta 119). Opt-in desde la app: el documento
    public_wardrobes/{usuario} de Firestore solo existe mientras el dueño lo tiene activado; apagarlo lo borra
    y el enlace deja de funcionar. Del documento solo se usan los ids de catálogo: nombre y marca salen de
    data/perfumes-ligero.json y la foto de verified_photos.json (como deseos.js). Un id que no está en el
@@ -30,7 +30,27 @@
     cs: { buy: "Koupit", wish: "Do přání", ad: "„Koupit“ otevře obchod s affiliate odkazem: Aromario může získat provizi, bez příplatku pro vás.", cta: "Stáhněte si Aromario zdarma", kicker: "Šatník parfémů:", about: "Tato sbírka byla sdílena z Aromaria, digitálního šatníku parfémů, který vám každé ráno řekne, který si vzít.", loading: "Načítání sbírky…", gone: "Tento šatník už není veřejný nebo odkaz neexistuje.", error: "Sbírku se nepodařilo načíst. Zkuste to za chvíli znovu.", count: function (n) { return n === 1 ? "1 parfém" : (n >= 2 && n <= 4 ? n + " parfémy" : n + " parfémů"); } },
     nl: { buy: "Kopen", wish: "Naar verlanglijst", ad: "‘Kopen’ opent de winkel met een affiliate-link: Aromario kan commissie krijgen, zonder extra kosten voor jou.", cta: "Download Aromario gratis", kicker: "Parfumkast van", about: "Deze collectie is gedeeld vanuit Aromario, de digitale parfumkast die je elke ochtend vertelt welke je draagt.", loading: "De collectie wordt geladen…", gone: "Deze parfumkast is niet meer openbaar of de link bestaat niet.", error: "We konden de collectie niet laden. Probeer het zo meteen opnieuw.", count: plain("1 parfum", "parfums") }
   };
-  var T = TT[lang];
+  // 18-dic (maqueta 119): textos del diseño nuevo. h1/list/close = [texto, cursiva].
+  var NEW = {
+    es: { h1: ["Una colección ", "compartida."], list: ["La ", "colección"], close: ["Tu perfume, ", "cada mañana."], ck: "¿Y tu armario?", cl: "Aromario te dice cuál ponerte según el clima y la ocasión. Gratis.", priv: "Privacidad", terms: "Términos" },
+    en: { h1: ["A shared ", "collection."], list: ["The ", "collection"], close: ["Your perfume, ", "every morning."], ck: "What about yours?", cl: "Aromario tells you which one to wear based on the weather and the occasion. Free.", priv: "Privacy", terms: "Terms" },
+    pt: { h1: ["Uma coleção ", "compartilhada."], list: ["A ", "coleção"], close: ["Seu perfume, ", "toda manhã."], ck: "E o seu armário?", cl: "O Aromario diz qual usar conforme o clima e a ocasião. Grátis.", priv: "Privacidade", terms: "Termos" },
+    fr: { h1: ["Une collection ", "partagée."], list: ["La ", "collection"], close: ["Votre parfum, ", "chaque matin."], ck: "Et la vôtre ?", cl: "Aromario vous dit lequel porter selon la météo et l'occasion. Gratuit.", priv: "Confidentialité", terms: "Conditions" },
+    de: { h1: ["Eine geteilte ", "Sammlung."], list: ["Die ", "Sammlung"], close: ["Dein Duft, ", "jeden Morgen."], ck: "Und deine?", cl: "Aromario sagt dir, welchen du je nach Wetter und Anlass tragen sollst. Kostenlos.", priv: "Datenschutz", terms: "Bedingungen" },
+    it: { h1: ["Una collezione ", "condivisa."], list: ["La ", "collezione"], close: ["Il tuo profumo, ", "ogni mattina."], ck: "E il tuo armadio?", cl: "Aromario ti dice quale indossare in base al meteo e all'occasione. Gratis.", priv: "Privacy", terms: "Termini" },
+    ar: { h1: ["مجموعة ", "مُشارَكة."], list: ["", "المجموعة"], close: ["عطرك، ", "كل صباح."], ck: "وماذا عن خزانتك؟", cl: "يخبرك أروماريو بأي عطر تضع حسب الطقس والمناسبة. مجانًا.", priv: "الخصوصية", terms: "الشروط" },
+    tr: { h1: ["Paylaşılan bir ", "koleksiyon."], list: ["", "Koleksiyon"], close: ["Parfümün, ", "her sabah."], ck: "Ya senin dolabın?", cl: "Aromario havaya ve duruma göre hangisini sıkacağını söyler. Ücretsiz.", priv: "Gizlilik", terms: "Koşullar" },
+    pl: { h1: ["Udostępniona ", "kolekcja."], list: ["", "Kolekcja"], close: ["Twoje perfumy, ", "każdego ranka."], ck: "A Twoja szafa?", cl: "Aromario podpowiada, które wybrać według pogody i okazji. Za darmo.", priv: "Prywatność", terms: "Regulamin" },
+    ro: { h1: ["O colecție ", "împărtășită."], list: ["", "Colecția"], close: ["Parfumul tău, ", "în fiecare dimineață."], ck: "Și garderoba ta?", cl: "Aromario îți spune pe care să-l porți după vreme și ocazie. Gratuit.", priv: "Confidențialitate", terms: "Termeni" },
+    el: { h1: ["Μια κοινή ", "συλλογή."], list: ["Η ", "συλλογή"], close: ["Το άρωμά σου, ", "κάθε πρωί."], ck: "Κι η δική σου;", cl: "Το Aromario σου λέει ποιο να φορέσεις ανάλογα με τον καιρό και την περίσταση. Δωρεάν.", priv: "Απόρρητο", terms: "Όροι" },
+    hu: { h1: ["Megosztott ", "gyűjtemény."], list: ["A ", "gyűjtemény"], close: ["A parfümöd, ", "minden reggel."], ck: "És a tiéd?", cl: "Az Aromario megmondja, melyiket viseld az időjárás és az alkalom szerint. Ingyen.", priv: "Adatvédelem", terms: "Feltételek" },
+    cs: { h1: ["Sdílená ", "sbírka."], list: ["", "Sbírka"], close: ["Váš parfém, ", "každé ráno."], ck: "A váš šatník?", cl: "Aromario vám řekne, který si vzít podle počasí a příležitosti. Zdarma.", priv: "Soukromí", terms: "Podmínky" },
+    nl: { h1: ["Een gedeelde ", "collectie."], list: ["De ", "collectie"], close: ["Jouw parfum, ", "elke ochtend."], ck: "En jouw kast?", cl: "Aromario vertelt je welke je draagt op basis van het weer en de gelegenheid. Gratis.", priv: "Privacy", terms: "Voorwaarden" }
+  };
+  var T = TT[lang], N = NEW[lang];
+  Object.keys(N).forEach(function (k) { if (!T[k]) T[k] = N[k]; });
+  function title(id, parts) { var e = document.getElementById(id); if (!e) return; e.textContent = parts[0]; var em = document.createElement("em"); em.textContent = parts[1]; e.appendChild(em); }
+  title("arm-title", N.h1); title("arm-list-title", N.list); title("arm-close", N.close);
   Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (e) { e.textContent = T[e.getAttribute("data-t")]; });
   var play = document.querySelector("[data-badge=play]"), apple = document.querySelector("[data-badge=apple]");
   if (play) play.src = "/images/badges/google-play-" + lang + ".png";
@@ -38,9 +58,12 @@
 
   // 17-dic (Claudio): el enlace ya no lleva un nombre que se pueda adivinar, sino un código aleatorio de 16
   // letras y números que genera la app. Los enlaces viejos con nombre (/u/clabhf) dan «ya no es público».
+  // 18-dic: el enlace nuevo es /u/#código (la página /u/ existe y da vista previa en WhatsApp). Siguen valiendo
+  // /u/{código} (vía 404.html) y /u/?n=código.
   function handle() {
     var m = location.pathname.match(/^\/u\/([a-z0-9]{16})\/?$/);
-    var h = m ? m[1] : new URLSearchParams(location.search).get("n");
+    var hm = location.hash.match(/^#([a-z0-9]{16})$/);
+    var h = hm ? hm[1] : m ? m[1] : new URLSearchParams(location.search).get("n");
     return h && /^[a-z0-9]{16}$/.test(h) ? h : null;
   }
   var TITLE = { es: "Armario de perfumes", en: "Perfume wardrobe", pt: "Armário de perfumes", fr: "Garde-robe de parfums", de: "Parfümgarderobe", it: "Guardaroba di profumi", ar: "خزانة عطور", tr: "Parfüm dolabı", pl: "Szafa perfum", ro: "Garderobă de parfumuri", el: "Γκαρνταρόμπα αρωμάτων", hu: "Parfümgyűjtemény", cs: "Šatník parfémů", nl: "Parfumgarderobe" };
@@ -67,7 +90,7 @@
     }
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function msg(t) { root.textContent = ""; root.appendChild(el("p", "arm-msg", t)); }
+  function msg(t) { root.textContent = ""; root.appendChild(el("li", "arm-msg", t)); }
   function photoUrl(photos, id) {
     if (!photos) return null;
     var key = id.toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -97,10 +120,10 @@
   }
 
   var h = handle();
-  // El código no se enseña: título fijo «Armario de perfumes» y sin la etiqueta «Armario de».
-  document.getElementById("arm-handle").textContent = TITLE[lang];
-  var kick = document.querySelector('[data-t="kicker"]'); if (kick) kick.hidden = true;
+  // El código no se enseña: etiqueta fija «Armario de perfumes».
+  document.getElementById("arm-kicker").textContent = TITLE[lang];
   document.title = TITLE[lang] + " · Aromario";
+  if (IOS) document.getElementById("arm-dl").href = STORE;
   if (!h) { msg(T.gone); return; }
   msg(T.loading);
   Promise.all([readIds(h), fetch("/data/perfumes-ligero.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })])
@@ -113,19 +136,29 @@
       document.getElementById("arm-count").textContent = T.count(items.length);
       root.textContent = "";
       var ad = document.getElementById("arm-ad"); if (ad && items.length) { ad.textContent = T.ad; ad.hidden = false; }
+      // Lista (Claudio 18-dic: ocupa menos): frasco pequeño, marca, nombre y dos enlaces de texto.
       var slots = items.map(function (it) {
-        var card = el("article", "arm-card"), pic = el("div", "arm-photo"), mono = el("span", "arm-mono", (it.b || it.n).charAt(0).toUpperCase());
-        pic.appendChild(mono); card.appendChild(pic);
-        card.appendChild(el("p", "arm-brand", it.b)); card.appendChild(el("h2", "arm-name", it.n));
-        var acts = el("div", "arm-acts"), buy = el("a", "arm-btn arm-buy", T.buy), wish = el("a", "arm-btn arm-wish", T.wish);
+        var li = el("li"), pic = el("span", "bt"), mono = el("span", "mono", (it.b || it.n).charAt(0).toUpperCase());
+        pic.appendChild(mono); li.appendChild(pic);
+        var tx = el("span", "tx"); tx.appendChild(el("span", "br", it.b)); tx.appendChild(el("h3", "nm", it.n)); li.appendChild(tx);
+        var acts = el("span", "ac"), buy = el("a", "lnk buy", T.buy), wish = el("a", "lnk", T.wish);
         buy.href = buyUrl(it.b, it.n); buy.target = "_blank"; buy.rel = "sponsored noopener";
         wish.href = PLAY; wish.addEventListener("click", function (e) { wishTap(it.id, e); });
-        acts.appendChild(buy); acts.appendChild(wish); card.appendChild(acts);
-        root.appendChild(card);
+        acts.appendChild(buy); acts.appendChild(wish); li.appendChild(acts);
+        root.appendChild(li);
         return { id: it.id, n: it.n, pic: pic, mono: mono };
       });
       fetch("/verified_photos.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (photos) {
+          // Repisa de arriba: los 5 primeros frascos con foto (como la vitrina de la portada), luego el haz de luz.
+          var shelf = document.getElementById("arm-shelf"), HS = [190, 215, 240, 205, 185], k = 0;
+          slots.forEach(function (s) {
+            var u = photoUrl(photos, s.id); if (!u || k >= 5 || !shelf) return;
+            var b = el("span", "hb"); b.style.setProperty("--h", HS[k] + "px");
+            var im = new Image(); im.alt = ""; im.decoding = "async"; im.onerror = function () { b.remove(); };
+            im.src = u; b.appendChild(im); shelf.appendChild(b); k++;
+          });
+          var sc = document.querySelector(".ah"); if (sc) requestAnimationFrame(function () { sc.classList.add("lit"); });
           slots.forEach(function (s) {
             var u = photoUrl(photos, s.id); if (!u) return;
             var img = new Image(); img.alt = s.n; img.decoding = "async"; img.loading = "lazy";
