@@ -8,15 +8,16 @@ body.arm main{padding-top:0}
 .ah .label{display:block;margin-bottom:18px}
 .ah h1{font-size:clamp(46px,7vw,96px);padding:0 20px}
 .ah .lede{margin:20px auto 0;text-align:center;padding:0 20px}
-.ah .row{display:flex;justify-content:center;gap:clamp(18px,4vw,64px);align-items:flex-end;margin:64px auto 0;padding:0 16px;min-height:120px}
-.ah .shelf{width:min(980px,94vw);margin:0 auto}
-.ah .pad{height:84px}
+.ah .row{--bh:170px;display:flex;justify-content:center;gap:clamp(14px,3.2vw,48px);align-items:flex-end;margin:48px auto -2px;padding:0 16px;position:relative;z-index:2}
+.ah .shelf{width:min(760px,88vw);height:12px;margin:0 auto}
+.ah .pad{height:56px}
+.ah.bare .row,.ah.bare .shelf{display:none}.ah.bare .pad{height:40px}
 .ah.lit .beam{animation:beam 2.4s var(--ease) .2s both}
-/* Frascos de la repisa: fotos del catálogo (pueden traer fondo blanco): multiplicar sobre la escena clara,
-   sin sombra del rectángulo ni reflejo; la sombra va en una elipse debajo. */
-.hb{position:relative;display:flex;align-items:flex-end;height:var(--h)}
-.hb img{display:block;height:100%;width:auto;max-width:28vw;object-fit:contain;mix-blend-mode:multiply}
-.hb:after{content:"";position:absolute;left:10%;right:10%;bottom:-8px;height:16px;border-radius:50%;background:radial-gradient(rgba(var(--sh),.28),transparent 70%);z-index:-1}
+/* Frascos de la repisa (18-dic): solo fotos transparentes, recortadas a su contorno en armario.js; misma
+   altura para todos y la base justo sobre el cristal, con sombra de contacto. */
+.hb{position:relative;display:block;line-height:0}
+.hb canvas{display:block;height:auto;width:calc(var(--bh) * min(var(--ar),1.1));filter:drop-shadow(0 10px 14px rgba(var(--sh),.12))}
+.hb:after{content:"";position:absolute;left:8%;right:8%;bottom:-5px;height:10px;border-radius:50%;background:radial-gradient(rgba(var(--sh),.35),transparent 70%);z-index:-1}
 .lst{width:min(760px,calc(100vw - 2*var(--gut)));margin:0 auto;padding:72px 0 24px}
 .lst h2{font-size:clamp(30px,3.4vw,44px);text-align:center;margin-bottom:28px}
 .lst ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -43,7 +44,7 @@ body.arm main{padding-top:0}
 .af a:not(.wm){color:var(--ink-2)}
 @media (max-width:640px){
   .ac{flex-direction:column;align-items:flex-end;gap:8px}
-  .ah{padding-top:52px}.ah .row{margin-top:48px;gap:14px}.ah .row .hb:nth-child(n+5){display:none}.hb{height:calc(var(--h) * .6)}.hb img{max-width:21vw}
-  .lst{padding-top:56px}.cl{padding:84px 22px 90px;margin-top:56px}
+  .ah{padding-top:44px}.ah .row{--bh:108px;margin-top:32px;gap:12px}.ah .row .hb:nth-child(n+5){display:none}.hb canvas{max-width:20vw}.ah .shelf{height:9px;width:92vw}.ah .pad{height:36px}
+  .lst{padding-top:36px}.cl{padding:84px 22px 90px;margin-top:56px}
 }
 @media (prefers-reduced-motion:reduce){.ah.lit .beam{animation:none}}

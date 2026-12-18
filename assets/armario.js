@@ -91,6 +91,32 @@
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function msg(t) { root.textContent = ""; root.appendChild(el("li", "arm-msg", t)); }
+  // Frasco recortado a su contorno: null si la foto no es transparente (esquinas opacas) o no carga.
+  function bottle(u) {
+    return new Promise(function (ok) {
+      var im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+      im.onerror = function () { ok(null); };
+      im.onload = function () {
+        try {
+          var W = 160, H = Math.max(1, Math.round(im.naturalHeight * W / im.naturalWidth)), t = document.createElement("canvas");
+          t.width = W; t.height = H; var g = t.getContext("2d"); g.drawImage(im, 0, 0, W, H);
+          var a = g.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1, x, y;
+          if (a[3] > 8 || a[(W - 1) * 4 + 3] > 8 || a[((H - 1) * W) * 4 + 3] > 8 || a[((H - 1) * W + W - 1) * 4 + 3] > 8) return ok(null);
+          for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 24) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+          if (x1 < 0) return ok(null);
+          var k = im.naturalWidth / W, sx = x0 * k, sy = y0 * k, sw = (x1 - x0 + 1) * k, sh = (y1 - y0 + 1) * k;
+          var c = document.createElement("canvas"), ch = 480, cw = Math.round(ch * sw / sh);
+          c.width = cw; c.height = ch; c.style.setProperty("--ar", (sw / sh).toFixed(3));
+          c.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
+          ok(c);
+        } catch (e) { ok(null); }
+      };
+      im.src = u;
+    });
+  }
+
   function photoUrl(photos, id) {
     if (!photos) return null;
     var key = id.toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -150,15 +176,16 @@
       });
       fetch("/verified_photos.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (photos) {
-          // Repisa de arriba: los 5 primeros frascos con foto (como la vitrina de la portada), luego el haz de luz.
-          var shelf = document.getElementById("arm-shelf"), HS = [190, 215, 240, 205, 185], k = 0;
-          slots.forEach(function (s) {
-            var u = photoUrl(photos, s.id); if (!u || k >= 5 || !shelf) return;
-            var b = el("span", "hb"); b.style.setProperty("--h", HS[k] + "px");
-            var im = new Image(); im.alt = ""; im.decoding = "async"; im.onerror = function () { b.remove(); };
-            im.src = u; b.appendChild(im); shelf.appendChild(b); k++;
+          // Repisa de arriba (18-dic, Claudio «mala»): solo frascos con fondo TRANSPARENTE original (regla de la web:
+          // nada de recortes por código). Se mide el contorno real (alfa) para que todos tengan la misma altura y
+          // apoyen justo sobre la repisa. Fotos con fondo blanco se quedan solo en la lista. Sin frascos: sin repisa.
+          var shelf = document.getElementById("arm-shelf"), sc = document.querySelector(".ah"), MAXB = 5, cand = [];
+          slots.forEach(function (s) { var u = photoUrl(photos, s.id); if (u && cand.length < 12) cand.push(u); });
+          Promise.all(cand.map(bottle)).then(function (cs) {
+            var got = cs.filter(Boolean).slice(0, MAXB);
+            got.forEach(function (c) { var b = el("span", "hb"); b.appendChild(c); shelf.appendChild(b); });
+            if (sc) { if (!got.length) sc.classList.add("bare"); requestAnimationFrame(function () { sc.classList.add("lit"); }); }
           });
-          var sc = document.querySelector(".ah"); if (sc) requestAnimationFrame(function () { sc.classList.add("lit"); });
           slots.forEach(function (s) {
             var u = photoUrl(photos, s.id); if (!u) return;
             var img = new Image(); img.alt = s.n; img.decoding = "async"; img.loading = "lazy";
