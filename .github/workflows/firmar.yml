@@ -58,7 +58,7 @@ jobs:
           cp verified_photos.json.sig /tmp/verified_photos.json.sig
           for i in 1 2 3 4; do
             git fetch -q origin main
-            git checkout -q -B main origin/main
+            git checkout -q -f -B main origin/main
             cp /tmp/verified_photos.json verified_photos.json
             cp /tmp/verified_photos.json.sig verified_photos.json.sig
             git add verified_photos.json verified_photos.json.sig
