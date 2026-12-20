@@ -1,9 +1,10 @@
 /* Aromario — armario público aromario.app/u/#código de 16 (17-dic; 18-dic: enlace con # y diseño de la maqueta 119). Opt-in desde la app: el documento
    public_wardrobes/{usuario} de Firestore solo existe mientras el dueño lo tiene activado; apagarlo lo borra
-   y el enlace deja de funcionar. Del documento solo se usan los ids de catálogo: nombre y marca salen de
-   data/perfumes-ligero.json y la foto de verified_photos.json (como deseos.js). Un id que no está en el
-   catálogo (fichas manuales, texto raro) no se pinta. Una sola lectura de Firestore por visita, con 10 min de
-   caché en la sesión del navegador. */
+   y el enlace deja de funcionar. De los ids de catálogo, nombre y marca salen de data/perfumes-ligero.json y
+   la foto de verified_photos.json (como deseos.js). 20-dic (punto 39): el campo «manuals» trae los perfumes
+   manuales del dueño con sus datos de texto (sin foto: se pintan con monograma, Comprar a Amazon y sin
+   «A mis deseos», porque no hay id de catálogo). Documentos viejos sin manuals se pintan igual que antes.
+   Una sola lectura de Firestore por visita, con 10 min de caché en la sesión del navegador. */
 (function () {
   var root = document.getElementById("armario");
   if (!root) return;
@@ -133,10 +134,17 @@
     if (b.slice(-1) !== "/") b += "/";
     return b + "botella_" + key + "." + ((photos.photo_ext || {})[key] || photos.default_ext || "webp");
   }
-  // Firestore REST: { fields: { ids: { arrayValue: { values: [{stringValue}] } } } }
-  function readIds(h) {
-    var ck = "arm_" + h;
-    try { var c = JSON.parse(sessionStorage.getItem(ck) || "null"); if (c && Date.now() - c.t < 600000) return Promise.resolve(c.ids); } catch (e) {}
+  // Firestore REST: { fields: { ids: { arrayValue: { values: [{stringValue}] } },
+  //   manuals: { arrayValue: { values: [{ mapValue: { fields: { id: {stringValue}, nombre: {stringValue},
+  //     marca: {stringValue}, salida: { arrayValue: { values: [{stringValue}] } }, ... } } }] } } } }
+  function strField(fields, k, max) {
+    var v = ((fields || {})[k] || {}).stringValue;
+    return typeof v === "string" ? v.trim().slice(0, max) : "";
+  }
+  function readWardrobe(h) {
+    // arm2_: la caché vieja (arm_) solo guardaba ids; con manuals hay que invalidarla.
+    var ck = "arm2_" + h;
+    try { var c = JSON.parse(sessionStorage.getItem(ck) || "null"); if (c && Date.now() - c.t < 600000) return Promise.resolve(c.data); } catch (e) {}
     var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/public_wardrobes/" + encodeURIComponent(h);
     return fetch(url).then(function (r) {
       if (r.status === 404 || r.status === 403) return null;
@@ -144,10 +152,17 @@
       return r.json();
     }).then(function (doc) {
       if (!doc) return null;
-      var vals = (((doc.fields || {}).ids || {}).arrayValue || {}).values || [];
+      var fields = doc.fields || {};
+      var vals = ((fields.ids || {}).arrayValue || {}).values || [];
       var ids = vals.map(function (v) { return v.stringValue || ""; }).filter(function (s) { return /^[A-Za-z0-9._-]{1,160}$/.test(s); });
-      try { sessionStorage.setItem(ck, JSON.stringify({ t: Date.now(), ids: ids })); } catch (e) {}
-      return ids;
+      var mvals = ((fields.manuals || {}).arrayValue || {}).values || [];
+      var manuals = mvals.slice(0, 500).map(function (v) {
+        var f = ((v || {}).mapValue || {}).fields || {};
+        return { id: strField(f, "id", 160), n: strField(f, "nombre", 120), b: strField(f, "marca", 120) };
+      }).filter(function (m) { return /^manual-[A-Za-z0-9._-]{1,150}$/.test(m.id) && (m.n || m.b); });
+      var data = { ids: ids, manuals: manuals };
+      try { sessionStorage.setItem(ck, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
+      return data;
     });
   }
 
@@ -158,12 +173,14 @@
   if (IOS) document.getElementById("arm-dl").href = STORE;
   if (!h) { msg(T.gone); return; }
   msg(T.loading);
-  Promise.all([readIds(h), fetch("/data/perfumes-ligero.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })])
+  Promise.all([readWardrobe(h), fetch("/data/perfumes-ligero.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })])
     .then(function (res) {
-      var ids = res[0], cat = res[1];
-      if (ids === null) { msg(T.gone); return; }
+      var data = res[0], cat = res[1];
+      if (data === null) { msg(T.gone); return; }
       var seen = {}, items = [];
-      ids.forEach(function (id) { var c = cat[id]; if (c && !seen[id]) { seen[id] = 1; items.push({ id: id, n: c[0], b: c[1] }); } });
+      data.ids.forEach(function (id) { var c = cat[id]; if (c && !seen[id]) { seen[id] = 1; items.push({ id: id, n: c[0], b: c[1], manual: false }); } });
+      // 20-dic (punto 39): manuales mezclados con los de catálogo, ordenados igual por marca+nombre.
+      data.manuals.forEach(function (m) { if (!seen[m.id]) { seen[m.id] = 1; items.push({ id: m.id, n: m.n, b: m.b, manual: true }); } });
       items.sort(function (a, b) { return (a.b + a.n).localeCompare(b.b + b.n); });
       document.getElementById("arm-count").textContent = T.count(items.length);
       root.textContent = "";
@@ -173,12 +190,18 @@
         var li = el("li"), pic = el("span", "bt"), mono = el("span", "mono", (it.b || it.n).charAt(0).toUpperCase());
         pic.appendChild(mono); li.appendChild(pic);
         var tx = el("span", "tx"); tx.appendChild(el("span", "br", it.b)); tx.appendChild(el("h3", "nm", it.n)); li.appendChild(tx);
-        var acts = el("span", "ac"), buy = el("a", "lnk buy", T.buy), wish = el("a", "lnk", T.wish);
+        var acts = el("span", "ac"), buy = el("a", "lnk buy", T.buy);
         buy.href = buyUrl(it.b, it.n); buy.target = "_blank"; buy.rel = "sponsored noopener";
-        wish.href = PLAY; wish.addEventListener("click", function (e) { wishTap(it.id, e); });
-        acts.appendChild(buy); acts.appendChild(wish); li.appendChild(acts);
+        acts.appendChild(buy);
+        // Manual (punto 39): sin «A mis deseos», no hay id de catálogo que guardar en la app.
+        if (!it.manual) {
+          var wish = el("a", "lnk", T.wish);
+          wish.href = PLAY; wish.addEventListener("click", function (e) { wishTap(it.id, e); });
+          acts.appendChild(wish);
+        }
+        li.appendChild(acts);
         root.appendChild(li);
-        return { id: it.id, n: it.n, pic: pic, mono: mono };
+        return { id: it.id, n: it.n, pic: pic, mono: mono, manual: it.manual };
       });
       fetch("/verified_photos.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (photos) {
@@ -186,13 +209,14 @@
           // nada de recortes por código). Se mide el contorno real (alfa) para que todos tengan la misma altura y
           // apoyen justo sobre la repisa. Fotos con fondo blanco se quedan solo en la lista. Sin frascos: sin repisa.
           var shelf = document.getElementById("arm-shelf"), sc = document.querySelector(".ah"), MAXB = 5, cand = [];
-          slots.forEach(function (s) { var u = photoUrl(photos, s.id); if (u && cand.length < 12) cand.push(u); });
+          slots.forEach(function (s) { if (s.manual) return; var u = photoUrl(photos, s.id); if (u && cand.length < 12) cand.push(u); });
           Promise.all(cand.map(bottle)).then(function (cs) {
             var got = cs.filter(Boolean).slice(0, MAXB);
             got.forEach(function (c) { var b = el("span", "hb"); b.appendChild(c); shelf.appendChild(b); });
             if (sc) { if (!got.length) sc.classList.add("bare"); requestAnimationFrame(function () { sc.classList.add("lit"); }); }
           });
           slots.forEach(function (s) {
+            if (s.manual) return; // sin foto: se queda el monograma
             var u = photoUrl(photos, s.id); if (!u) return;
             var img = new Image(); img.alt = s.n; img.decoding = "async"; img.loading = "lazy";
             img.onload = function () { s.mono.remove(); };
