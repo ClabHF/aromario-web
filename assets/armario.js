@@ -97,7 +97,21 @@
     }
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function msg(t) { root.textContent = ""; root.appendChild(el("li", "arm-msg", t)); }
+  function msg(t) { root.removeAttribute("aria-busy"); root.textContent = ""; root.appendChild(el("li", "arm-msg", t)); }
+  // 21-dic (Claudio): esqueleto que se revela. Mientras carga, filas fantasma con la forma de la lista (frasco,
+  // marca, nombre, enlaces) y un brillo de cristal que las recorre; el texto «Cargando…» queda para lectores.
+  function skeleton(t) {
+    root.textContent = ""; root.setAttribute("aria-busy", "true");
+    var sr = el("li", "sk-sr", t); root.appendChild(sr);
+    [62, 48, 70, 55, 44, 66].forEach(function (w, i) {
+      var li = el("li", "sk"); li.setAttribute("aria-hidden", "true"); li.style.setProperty("--i", i);
+      var pic = el("span", "bt"); pic.appendChild(el("i", "sk-b")); li.appendChild(pic);
+      var tx = el("span", "tx"), b = el("i", "sk-l sk-br"), n = el("i", "sk-l sk-nm");
+      b.style.width = (w * .55) + "%"; n.style.width = w + "%"; tx.appendChild(b); tx.appendChild(n); li.appendChild(tx);
+      var ac = el("span", "ac"); ac.appendChild(el("i", "sk-l sk-a1")); ac.appendChild(el("i", "sk-l sk-a2")); li.appendChild(ac);
+      root.appendChild(li);
+    });
+  }
   // Frasco recortado a su contorno: null si la foto no es transparente (esquinas opacas) o no carga.
   function bottle(u) {
     return new Promise(function (ok) {
@@ -172,7 +186,7 @@
   document.title = TITLE[lang] + " · Aromario";
   if (IOS) document.getElementById("arm-dl").href = STORE;
   if (!h) { msg(T.gone); return; }
-  msg(T.loading);
+  skeleton(T.loading);
   Promise.all([readWardrobe(h), fetch("/data/perfumes-ligero.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })])
     .then(function (res) {
       var data = res[0], cat = res[1];
@@ -183,11 +197,11 @@
       data.manuals.forEach(function (m) { if (!seen[m.id]) { seen[m.id] = 1; items.push({ id: m.id, n: m.n, b: m.b, manual: true }); } });
       items.sort(function (a, b) { return (a.b + a.n).localeCompare(b.b + b.n); });
       document.getElementById("arm-count").textContent = T.count(items.length);
-      root.textContent = "";
+      root.textContent = ""; root.removeAttribute("aria-busy");
       var ad = document.getElementById("arm-ad"); if (ad && items.length) { ad.textContent = T.ad; ad.hidden = false; }
       // Lista (Claudio 18-dic: ocupa menos): frasco pequeño, marca, nombre y dos enlaces de texto.
       var slots = items.map(function (it) {
-        var li = el("li"), pic = el("span", "bt"), mono = el("span", "mono", (it.b || it.n).charAt(0).toUpperCase());
+        var li = el("li", "rv"), pic = el("span", "bt"), mono = el("span", "mono", (it.b || it.n).charAt(0).toUpperCase());
         pic.appendChild(mono); li.appendChild(pic);
         var tx = el("span", "tx"); tx.appendChild(el("span", "br", it.b)); tx.appendChild(el("h3", "nm", it.n)); li.appendChild(tx);
         var acts = el("span", "ac"), buy = el("a", "lnk buy", T.buy);
@@ -200,6 +214,7 @@
           acts.appendChild(wish);
         }
         li.appendChild(acts);
+        li.style.setProperty("--i", Math.min(root.children.length, 12));
         root.appendChild(li);
         return { id: it.id, n: it.n, pic: pic, mono: mono, manual: it.manual };
       });
@@ -219,7 +234,7 @@
             if (s.manual) return; // sin foto: se queda el monograma
             var u = photoUrl(photos, s.id); if (!u) return;
             var img = new Image(); img.alt = s.n; img.decoding = "async"; img.loading = "lazy";
-            img.onload = function () { s.mono.remove(); };
+            img.onload = function () { s.mono.remove(); s.pic.classList.add("on"); };
             img.onerror = function () { img.remove(); };
             s.pic.appendChild(img); img.src = u;
           });
