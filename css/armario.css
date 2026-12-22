@@ -42,9 +42,27 @@ body.arm main{padding-top:0}
 .af .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
 .af .wm{font-size:15px;margin-inline-end:auto}
 .af a:not(.wm){color:var(--ink-2)}
+/* Esqueleto que se revela (21-dic): filas fantasma con la forma real de la lista, en GlassBlue (--line) sobre el
+   hielo; un brillo de cristal (--glow) las recorre en diagonal. Al llegar los datos, cada fila sube y aparece en
+   cascada (keyframe «in» de v2.css) y la foto del frasco funde sobre su monograma. */
+.lst li.sk{position:relative;overflow:hidden;pointer-events:none;min-height:137px;box-sizing:border-box}
+.lst li.sk:hover{background:none}
+.sk i{display:block;background:var(--line);opacity:.42}
+.sk .sk-b{position:relative;width:34px;height:52px;border-radius:9px 9px 7px 7px;margin-bottom:2px}
+.sk .sk-b:before{content:"";position:absolute;left:50%;top:-11px;width:14px;height:9px;margin-left:-7px;border-radius:3px;background:inherit}
+.sk .sk-l{height:10px;border-radius:5px}
+.sk .sk-br{height:8px;margin:4px 0 6px}
+.sk .sk-nm{height:20px;border-radius:7px}
+.sk .sk-a1{width:58px}.sk .sk-a2{width:92px}
+.lst li.sk:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--glow) 50%,transparent 70%);transform:translateX(-100%);animation:sk-glint 1.8s var(--ease) infinite;animation-delay:calc(var(--i) * 90ms)}
+@keyframes sk-glint{60%,100%{transform:translateX(100%)}}
+.sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lst li.rv{animation:in .7s var(--ease) both;animation-delay:calc(var(--i) * 55ms)}
+.bt img{opacity:0;transition:opacity .5s var(--ease)}.bt.on img{opacity:1}
 @media (max-width:640px){
   .ac{flex-direction:column;align-items:flex-end;gap:8px}
   .ah{padding-top:44px}.ah .row{--bh:108px;margin-top:32px;gap:12px}.ah .row .hb:nth-child(n+5){display:none}.hb canvas{max-width:20vw}.ah .shelf{height:9px;width:92vw}.ah .pad{height:36px}
+  .lst li.sk{min-height:132px}
   .lst{padding-top:36px}.cl{padding:84px 22px 90px;margin-top:56px}
 }
-@media (prefers-reduced-motion:reduce){.ah.lit .beam{animation:none}}
+@media (prefers-reduced-motion:reduce){.ah.lit .beam,.lst li.sk:after,.lst li.rv{animation:none}.bt img{transition:none}}
