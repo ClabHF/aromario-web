@@ -610,3 +610,72 @@ header.top nav .nav-dl{display:none}
 @media(max-width:760px){.comprar .c{grid-template-columns:1fr}.buycard img{height:190px}.buycard .b{padding:22px}}
 header.top nav a{white-space:nowrap}
 @media(max-width:1180px){header.top nav{gap:20px}}
+
+/* ===== Pulido impeccable (dic 2026) ===== */
+/* Cifras alineadas: con las antiguas de Cormorant, «10» se leía «IO» */
+body{font-variant-numeric:lining-nums}
+/* Cabecera: mismo orden en todas las páginas y controles juntos a la derecha en móvil */
+header.top nav{order:1}.theme{order:2}header.top details.lang{order:3}header.top .btn.sm{order:4}.burger{order:5}
+@media (max-width:900px){header.top .theme{margin-inline-start:auto}.burger{margin-inline-start:0}}
+@media (max-width:360px){header.top .wrap{gap:8px}.wm{font-size:13px;letter-spacing:.34em}}
+/* Enlaces: el subrayado va pegado al texto, no al borde de la zona táctil */
+.lnk{background-position:0 calc(50% + 12px),0 calc(50% + 12px);white-space:nowrap}
+/* Hero: el frasco se encoge con la altura de la ventana y nunca pisa el titular */
+@media (min-width:901px){
+ .hero{--hh:max(760px,100svh);--top:clamp(104px,13vh,130px);--fs:clamp(54px,min(9.2vw,13.5svh),132px)}
+ .hero h1{font-size:var(--fs)}.hero h1 em{display:block}
+ [dir=rtl] .hero{--lh:1.2}
+ .hero .b0{height:min(var(--h),calc(var(--hh) - 178px - var(--top) - var(--fs)*2*var(--lh,.9) - 26px))}
+}
+@media (min-width:601px) and (max-width:900px){
+ .hero{min-height:0;padding-top:130px;display:flex;flex-direction:column;align-items:center}
+ .hero h1{position:static}
+ .hero .b0{position:relative;left:auto;transform:none;bottom:auto;margin:56px 0 96px}
+ .hero .pick{left:auto;right:var(--gut);bottom:auto;top:430px}
+ .hero .base{position:relative;width:100%;padding:28px 0 30px}
+ .hero .base .wrap{flex-direction:column;align-items:flex-start;gap:20px}
+ .hero .base .lede{max-width:36em}
+ [data-enter] .b0{animation-name:in}
+}
+@media (max-width:600px){.act .lnk{width:auto;margin-inline:auto}}
+/* Etiquetas sobre foto: cristal más opaco para que el texto se lea */
+.ph{--frost:rgba(255,255,255,.93)}
+:root[data-theme=dark] .ph{--frost:rgba(19,40,63,.93)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ph{--frost:rgba(19,40,63,.93)}}
+.drop b{color:var(--ink)}
+.combo i{color:var(--ink-2)}
+.vf .c{border-color:#fff}
+.lamp img{height:auto}
+@media (min-width:901px){.hero .base{padding:12px 0}}
+/* Clima: velo bajo el texto de la foto */
+.wp.rainy::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 78% 44% at 0 12%,rgba(9,22,36,.66),rgba(9,22,36,.4) 50%,transparent)}
+[dir=rtl] .wp.rainy::before{transform:scaleX(-1)}
+.wp.rainy{--ink-2:rgba(242,246,250,.94)}
+.wp.sunny::before,:root[data-theme=dark] .wp.sunny::before{height:30%;background:linear-gradient(180deg,rgba(238,244,250,0),rgba(238,244,250,.88) 62%)}
+.hrs .pk{font-weight:600}.hrs .pk i{font-family:Inter,system-ui,sans-serif;font-weight:400}
+.deg::after{margin-inline-start:6px}
+/* Vitrina en móvil: repisa centrada */
+@media (max-width:600px){.vit .row,.vit .shelf{width:100%}}
+/* Ritmo entre secciones */
+.facts b{white-space:nowrap}
+@media (max-width:900px){.facts{gap:26px}}
+.steps{padding-top:120px}.comprar{padding-bottom:90px}
+@media (max-width:600px){.steps{padding-top:72px}.comprar{padding-bottom:64px}}
+/* Tarjetas de compra: el dato va bajo el texto, como en el resto de guías, y los botones alineados */
+.buycard .b{display:flex;flex-direction:column}.buycard h3{order:1}.buycard p{order:2;margin-bottom:0}
+.buycard .k{order:3;font-size:13px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink-2);margin:10px 0 20px}
+.buycard .acts{order:4;margin-top:auto}
+/* Pie: enlaces con zona táctil suficiente */
+.ft .cols a{padding:8px 0}.ft .legal a{display:inline-block;padding:8px 0}.ft .legal{align-items:baseline}
+.ft .legal a:hover{color:var(--ink)}
+.grid-guides .guide h2{font-size:var(--t-h);font-weight:500;line-height:1.12;letter-spacing:0;margin-top:20px}
+/* Árabe: la cursiva falsa y el espaciado entre letras rompen la unión de la escritura */
+[dir=rtl] :is(h1,h2,h3,.label,.k,.pyr i,.ft h4,#wl-count){letter-spacing:0}
+[dir=rtl] :is(h1,h2) em{font-style:normal;color:var(--ink-2)}
+[dir=rtl] :is(h1,h2){line-height:1.2}
+[dir=rtl] .end h2 em{color:var(--band-2)}
+[dir=rtl] .combo i{transform:scaleX(-1)}
+/* Palabras largas (alemán, neerlandés): se parten en vez de salirse */
+.page-hero h1,.prose :is(h2,h3){overflow-wrap:break-word;hyphens:auto}
+/* Carga diferida: las fotos de fondo lejanas no se descargan hasta acercarse (v2.js les pone .on). Sin JS cargan normal */
+@media (scripting:enabled){.ft-card .vis.ph:not(.on),.mix .r.scene:not(.on){background-image:none!important}}

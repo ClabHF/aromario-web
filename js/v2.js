@@ -11,6 +11,12 @@ function setB(o){b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute
 var nv=h.querySelector('nav'),dl=h.querySelector('.btn.sm');if(nv&&dl){var na=d.createElement('a');na.className='nav-dl';na.href=dl.getAttribute('href');na.textContent=dl.textContent;nv.appendChild(na)}
 b.addEventListener('click',function(){setB(h.classList.toggle('open'))});
 h.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');setB(false)})});
+/* Escape o tocar fuera cierra el menú y la lista de idiomas */
+var lg=h.querySelector('details.lang');
+d.addEventListener('click',function(e){if(lg&&lg.open&&!lg.contains(e.target))lg.open=false});
+d.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(lg&&lg.open){lg.open=false;lg.querySelector('summary').focus()}else if(h.classList.contains('open')){h.classList.remove('open');setB(false);b.focus()}});
+/* Fotos de fondo: se piden una pantalla antes de verse */
+var bg=d.querySelectorAll('.ft-card .vis.ph,.mix .r.scene');if('IntersectionObserver' in window){var bo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');bo.unobserve(e.target)}})},{rootMargin:'900px 0px'});bg.forEach(function(e){bo.observe(e)})}else bg.forEach(function(e){e.classList.add('on')});
 var v=d.querySelector('[data-moment]');if('IntersectionObserver' in window&&v){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){v.classList.add('lit');io.disconnect()}},{threshold:.45});io.observe(v)}
 })();
 /* Logo del cierre: intro una vez por carga de página, cuando entra en pantalla */
